@@ -1,0 +1,821 @@
+\documentclass{beamer}
+
+%lembre-se de configurar o pdflatex com:
+%pdflatex -shell-escape -synctex=1 -interaction=nonstopmode  -output-directory=build  %.tex
+
+\usepackage{aula}
+\usetikzlibrary{positioning, arrows.meta, shapes.geometric, decorations.pathreplacing}
+
+\title{Agentes no desenvolvimento de software}
+\date{\today}
+
+\begin{document}
+
+\input{capa}
+
+\sumario
+
+% =========================================================
+\section{Conceitos básicos de LLM}
+% =========================================================
+
+\begin{frame}{O que é um LLM?}
+    \textbf{LLM} (\textit{Large Language Model}): rede neural treinada para
+    \textbf{prever o próximo pedaço de texto}.
+
+    \espaco
+    \begin{itemize}
+        \item Treinada com enormes volumes de texto (livros, web, código)
+        \item Depois ajustada para \textbf{seguir instruções} e conversar
+        \item Gera a resposta um pedaço por vez, sempre escolhendo
+              ``o que vem depois''
+    \end{itemize}
+
+    \espaco
+    \begin{exemplo}
+        ``A capital do Brasil é'' $\rightarrow$ \textbf{Brasília} (alta probabilidade)
+    \end{exemplo}
+
+    \espaco
+    Não há um banco de fatos: o modelo \textbf{gera} texto plausível.
+\end{frame}
+
+\begin{frame}{Tokens}
+    O modelo não lê letras nem palavras, lê \textbf{tokens}.
+
+    \espaco
+    \begin{itemize}
+        \item Token $\approx$ pedaço de palavra (em média 3--4 caracteres em inglês)
+        \item Português e código costumam gastar \textbf{mais} tokens
+        \item Espaços, indentação e símbolos também são tokens
+    \end{itemize}
+
+    \espaco
+    \begin{exemplo}
+        \texttt{\fcolorbox{black}{PastelGreen!40}{geo}\fcolorbox{black}{yellow!30}{pandas}\fcolorbox{black}{PastelGreen!40}{.read}\fcolorbox{black}{yellow!30}{\_file}\fcolorbox{black}{PastelGreen!40}{(}\fcolorbox{black}{yellow!30}{"rios}\fcolorbox{black}{PastelGreen!40}{.shp}\fcolorbox{black}{yellow!30}{")}}
+    \end{exemplo}
+
+    \espaco
+    \textbf{Por que importa?}
+    \begin{itemize}
+        \item O \textbf{custo} e os \textbf{limites de uso} são medidos em tokens
+        \item A quantidade de texto que o modelo ``enxerga'' também
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Janela de contexto}
+    \textbf{Janela de contexto}: tudo o que o modelo enxerga em uma chamada.
+
+    \espaco
+    \begin{itemize}
+        \item É a ``memória de trabalho'' do modelo
+        \item Tamanho limitado (de dezenas de milhares a milhões de tokens)
+        \item Inclui: instruções, conversa, arquivos lidos, saídas de comandos\ldots
+    \end{itemize}
+
+    \espaco
+    \begin{alertblock}{Consequência}
+        O modelo só sabe sobre o seu projeto o que \textbf{estiver no contexto}.
+        Se não leu o arquivo, ele não conhece o arquivo.
+    \end{alertblock}
+
+    \espaco
+    Contextos muito cheios também pioram a qualidade das respostas.
+\end{frame}
+
+\begin{frame}{Como uma conversa é montada}
+    \begin{columns}[T]
+        \column{0.5\textwidth}
+        Cada chamada envia \textbf{tudo de novo}:
+        \begin{itemize}
+            \item \textbf{Prompt de sistema}: quem o modelo é, regras, ferramentas
+            \item \textbf{Histórico}: mensagens do usuário e do modelo
+            \item \textbf{Nova mensagem} do usuário
+        \end{itemize}
+
+        \espaco
+        O modelo \textbf{não guarda estado} entre chamadas.
+        A ``memória'' é o histórico reenviado.
+
+        \column{0.45\textwidth}
+        \begin{tikzpicture}[
+            caixa/.style={draw, rounded corners, minimum width=3.4cm,
+                          minimum height=0.7cm, font=\footnotesize}]
+            \node[caixa, fill=PastelGreen!60] (s) {Prompt de sistema};
+            \node[caixa, fill=gray!15, below=0.1cm of s] (u1) {Usuário: \ldots};
+            \node[caixa, fill=gray!15, below=0.1cm of u1] (a1) {Modelo: \ldots};
+            \node[caixa, fill=gray!15, below=0.1cm of a1] (u2) {Usuário: \ldots};
+            \node[caixa, fill=yellow!30, below=0.1cm of u2] (u3) {Nova mensagem};
+            \draw[decorate, decoration={brace, amplitude=6pt}]
+                ([xshift=0.2cm]s.north east) -- ([xshift=0.2cm]u3.south east)
+                node[midway, right=0.3cm, font=\footnotesize, align=left]
+                {Contexto\\enviado};
+        \end{tikzpicture}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Limitações}
+    \begin{itemize}
+        \item \textbf{Alucinação}: inventa funções, parâmetros ou bibliotecas
+              com total confiança
+        \item \textbf{Data de corte}: não conhece versões de bibliotecas
+              lançadas depois do treinamento
+        \item \textbf{Não determinismo}: a mesma pergunta pode gerar respostas diferentes
+        \item \textbf{Sem memória entre sessões}: cada conversa nova começa do zero
+        \item \textbf{Bajulação}: tende a concordar com o usuário, mesmo quando ele erra
+    \end{itemize}
+
+    \espaco
+    \begin{block}{Regra prática}
+        Trate a saída de um LLM como o código de um estagiário rápido:
+        útil, mas precisa ser \textbf{revisado e testado}.
+    \end{block}
+\end{frame}
+
+\begin{frame}{Modelos e provedores}
+    \begin{columns}[T]
+        \column{0.48\textwidth}
+        \textbf{Modelos fechados (nuvem)}
+        \begin{itemize}
+            \item Claude (Anthropic)
+            \item GPT (OpenAI)
+            \item Gemini (Google)
+        \end{itemize}
+
+        \espaco
+        \textbf{Modelos abertos}
+        \begin{itemize}
+            \item Qwen, Llama, Mistral, DeepSeek\ldots
+            \item Podem rodar localmente (ex.: Ollama)
+        \end{itemize}
+
+        \column{0.48\textwidth}
+        \textbf{Compromissos}
+        \begin{itemize}
+            \item Qualidade $\times$ velocidade $\times$ custo
+            \item Modelos grandes: melhores em tarefas longas
+            \item Modelos pequenos: rápidos e baratos
+            \item Locais: privacidade, mas exigem GPU
+        \end{itemize}
+
+        \espaco
+        \textbf{Formas de acesso}
+        \begin{itemize}
+            \item Assinatura (chat, ferramentas)
+            \item API (paga por token)
+        \end{itemize}
+    \end{columns}
+\end{frame}
+
+% =========================================================
+\section{De chatbot a agente}
+% =========================================================
+
+\begin{frame}{Chatbot $\times$ agente}
+    \begin{columns}[T]
+        \column{0.48\textwidth}
+        \textbf{Chatbot}
+        \begin{itemize}
+            \item Recebe uma pergunta
+            \item Devolve texto
+            \item Você copia, cola e testa
+        \end{itemize}
+
+        \column{0.48\textwidth}
+        \textbf{Agente}
+        \begin{itemize}
+            \item Recebe um \textbf{objetivo}
+            \item \textbf{Age} usando ferramentas
+            \item Observa o resultado e corrige
+            \item Repete até terminar
+        \end{itemize}
+    \end{columns}
+
+    \espaco\espaco
+    \begin{exemplo}
+        \textbf{Chatbot:} ``Como leio um shapefile com geopandas?''\\
+        \textbf{Agente:} ``Crie um script que lê \texttt{rios.shp}, reprojeta para
+        SIRGAS 2000 / UTM 23S e salva em GeoPackage. Rode e confira.''
+    \end{exemplo}
+\end{frame}
+
+\begin{frame}{Uso de ferramentas (\textit{tool use})}
+    O modelo \textbf{não executa nada sozinho}. Ele apenas \textbf{pede}.
+
+    \espaco
+    \begin{enumerate}
+        \item O programa informa ao modelo quais ferramentas existem
+              (nome, descrição, parâmetros)
+        \item O modelo responde com um pedido:
+              \texttt{executar("pytest")}
+        \item O \textbf{programa} executa e devolve a saída ao modelo
+        \item O modelo lê o resultado e decide o próximo passo
+    \end{enumerate}
+
+    \espaco
+    \begin{block}{Ponto chave}
+        Quem tem o controle é o programa (o \textit{harness}): ele pode
+        pedir sua \textbf{permissão} antes de executar.
+    \end{block}
+\end{frame}
+
+\begin{frame}{O loop do agente}
+    \centering
+    \begin{tikzpicture}[
+        node distance=1.2cm and 1.3cm,
+        etapa/.style={draw, rounded corners, fill=PastelGreen!60,
+                      minimum width=2.8cm, minimum height=0.9cm, align=center,
+                      font=\small},
+        seta/.style={-{Stealth[length=3mm]}, thick}]
+        \node[etapa, fill=yellow!30] (obj) {Objetivo};
+        \node[etapa, right=of obj] (pensa) {Modelo decide\\a próxima ação};
+        \node[etapa, below=of pensa] (acao) {Ferramenta\\executa};
+        \node[etapa, left=of acao] (obs) {Resultado volta\\ao contexto};
+        \node[etapa, right=of pensa, fill=gray!15] (fim) {Resposta final};
+
+        \draw[seta] (obj) -- (pensa);
+        \draw[seta] (pensa) -- node[right, font=\footnotesize] {pede} (acao);
+        \draw[seta] (acao) -- (obs);
+        \draw[seta] (obs) -- node[left, font=\footnotesize, align=right] {observa} (pensa);
+        \draw[seta] (pensa) -- node[above, font=\footnotesize] {terminou} (fim);
+    \end{tikzpicture}
+
+    \espaco
+    \raggedright
+    O loop se repete \textbf{dezenas de vezes} em uma única tarefa.
+    Cada volta acrescenta texto ao contexto.
+\end{frame}
+
+\begin{frame}{Agentes de código}
+    Um \textbf{agente de código} é um agente cujas ferramentas operam
+    sobre um projeto de software:
+
+    \espaco
+    \begin{itemize}
+        \item \textbf{Ler} arquivos e buscar no código
+        \item \textbf{Editar} e criar arquivos
+        \item \textbf{Executar} comandos no terminal (testes, linters, git)
+        \item \textbf{Buscar} na web e em documentação
+    \end{itemize}
+
+    \espaco
+    \begin{block}{O que muda}
+        O agente consegue \textbf{verificar o próprio trabalho}:
+        roda o código, lê o erro, corrige e roda de novo.
+    \end{block}
+\end{frame}
+
+% =========================================================
+\section{Ferramentas}
+% =========================================================
+
+\begin{frame}{Panorama de agentes de código}
+    \begin{columns}[T]
+        \column{0.48\textwidth}
+        \textbf{Na IDE}
+        \begin{itemize}
+            \item GitHub Copilot (modo agente, VS Code)
+            \item Cursor, Windsurf, Antigravity (Google)
+        \end{itemize}
+
+        \espaco
+        \textbf{No terminal (CLI)}
+        \begin{itemize}
+            \item Claude Code
+            \item Copilot CLI
+            \item Codex CLI
+            \item Antigravity CLI (Google; sucessor do Gemini CLI)
+            \item Abertos: Aider, OpenCode
+        \end{itemize}
+
+        \column{0.48\textwidth}
+        \textbf{Na nuvem}
+        \begin{itemize}
+            \item Você atribui uma \textit{issue} e o agente abre um \textit{pull request}
+            \item Ex.: Copilot \textit{coding agent}, Claude Code na web, Codex
+        \end{itemize}
+
+        \espaco
+        \begin{block}{Nesta aula}
+            Usaremos o \textbf{GitHub Copilot} no VS Code: basta a conta do GitHub.
+
+            Alternativa: Antigravity CLI com a conta do Google (cota gratuita pequena).
+        \end{block}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{GitHub Copilot: acesso}
+    \begin{itemize}
+        \item \textbf{Copilot Free}: qualquer conta do GitHub, sem cartão
+            \begin{itemize}
+                \item Inclui chat e \textbf{modo agente}, com cota mensal limitada
+            \end{itemize}
+        \item \textbf{Copilot para estudantes}: gratuito com verificação no
+              \textbf{GitHub Education} (e-mail institucional / comprovante)
+            \begin{itemize}
+                \item Cota maior que a do plano gratuito
+            \end{itemize}
+    \end{itemize}
+
+    \espaco
+    \textbf{Passos}
+    \begin{enumerate}
+        \item Instalar o VS Code
+        \item Instalar a extensão \textbf{GitHub Copilot Chat}
+        \item Entrar com a conta do GitHub
+        \item Abrir o painel de chat e escolher o modo \textbf{Agent}
+    \end{enumerate}
+
+    \espaco
+    {\footnotesize Planos e cotas mudam com frequência: confira em
+    \url{https://github.com/features/copilot/plans}.}
+\end{frame}
+
+\begin{frame}{Modos do Copilot Chat}
+    \begin{itemize}
+        \item \textbf{Ask}: perguntas sobre o código, sem alterar arquivos
+        \item \textbf{Plan}: investiga o projeto e propõe um plano antes de mexer
+        \item \textbf{Agent}: lê, edita, executa comandos e itera até concluir
+    \end{itemize}
+
+    \espaco
+    \textbf{No modo agente:}
+    \begin{itemize}
+        \item Cada comando de terminal pede \textbf{aprovação}
+        \item As edições aparecem como \textit{diff}: \textbf{Keep} ou \textbf{Undo}
+        \item Use \texttt{\#arquivo} para colocar um arquivo no contexto
+        \item Escolha o modelo no seletor do chat
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Demonstração}
+    \begin{block}{Ao vivo}
+        Projeto pequeno em Python, com testes. Pedido ao agente:
+
+        \espaco
+        \textit{``Adicione uma função que calcula a distância geodésica entre
+        dois pontos (lat, lon) usando pyproj. Crie testes com pytest e
+        rode-os.''}
+    \end{block}
+
+    \espaco
+    \textbf{Observe:}
+    \begin{itemize}
+        \item Quais arquivos ele leu antes de editar?
+        \item Que comandos pediu para executar?
+        \item O que fez quando um teste falhou?
+    \end{itemize}
+\end{frame}
+
+% =========================================================
+\section{Contexto e configuração}
+% =========================================================
+
+\begin{frame}{Arquivos de instruções}
+    O agente começa cada sessão \textbf{sem saber nada} do projeto.
+    Arquivos de instruções são lidos automaticamente e entram no contexto.
+
+    \espaco
+    \begin{itemize}
+        \item \texttt{AGENTS.md}: padrão aberto, aceito por várias ferramentas
+              (Copilot, Codex, Cursor\ldots)
+        \item \texttt{.github/copilot-instructions.md}: específico do Copilot
+        \item \texttt{CLAUDE.md}: específico do Claude Code
+    \end{itemize}
+
+    \espaco
+    \textbf{O que colocar:}
+    \begin{itemize}
+        \item Como instalar, rodar e testar o projeto
+        \item Convenções de código e de nomes
+        \item O que \textbf{não} fazer
+        \item Contexto que não está no código (``SRC padrão é SIRGAS 2000'')
+    \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Exemplo de \texttt{AGENTS.md}}
+    \begin{minted}{markdown}
+# Projeto: ferramentas de cartografia
+
+## Ambiente
+- Python 3.12, dependências em pyproject.toml
+- Instalar: `uv sync`
+- Testes: `uv run pytest`
+
+## Convenções
+- Dados vetoriais com geopandas; reprojeções com pyproj
+- SRC padrão: SIRGAS 2000 (EPSG:4674); métricas em UTM
+- Funções públicas com type hints e docstring em português
+
+## Não faça
+- Não altere arquivos em `dados/originais/`
+- Não adicione dependências sem perguntar
+    \end{minted}
+
+    \espaco
+    {\footnotesize Mantenha curto: tudo aqui consome contexto em \textbf{toda} sessão.}
+\end{frame}
+
+\begin{frame}{Gerenciamento de contexto}
+    \begin{itemize}
+        \item Cada arquivo lido e cada saída de comando \textbf{ocupa contexto}
+        \item Conversas longas ficam lentas, caras e confusas
+        \item Quando o contexto enche, a ferramenta \textbf{resume} a conversa
+              (e detalhes se perdem)
+    \end{itemize}
+
+    \espaco
+    \textbf{Boas práticas}
+    \begin{itemize}
+        \item \textbf{Uma tarefa por conversa}: comece um chat novo ao mudar de assunto
+        \item Indique os arquivos relevantes em vez de deixar o agente procurar
+        \item Evite colar logs enormes: recorte a parte que importa
+        \item Registre decisões importantes em arquivos, não só no chat
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Permissões}
+    Um agente executa comandos \textbf{na sua máquina}, com o seu usuário.
+
+    \espaco
+    \begin{itemize}
+        \item Por padrão, comandos de terminal pedem \textbf{aprovação}
+        \item É possível liberar comandos seguros (ex.: \texttt{pytest},
+              \texttt{git status})
+        \item Edições de arquivo podem ser revisadas antes de aceitas
+    \end{itemize}
+
+    \espaco
+    \begin{alertblock}{Cuidado}
+        Leia o comando antes de aprovar. Desconfie de \texttt{rm -rf},
+        \texttt{git push --force}, \texttt{curl \ldots{} | sh} e de qualquer
+        comando que você não entende.
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}[fragile]{MCP: \textit{Model Context Protocol}}
+    Protocolo aberto para conectar agentes a \textbf{ferramentas externas}.
+
+    \espaco
+    \begin{columns}[T]
+        \column{0.38\textwidth}
+        \begin{itemize}
+            \item Um \textbf{servidor MCP} oferece ferramentas
+            \item Qualquer agente compatível pode usá-las
+            \item Ex.: GitHub, bancos de dados, navegador, documentação
+        \end{itemize}
+
+        \column{0.6\textwidth}
+        \texttt{.vscode/mcp.json}
+        \begin{minted}[fontsize=\tiny]{json}
+{
+  "servers": {
+    "postgres": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-postgres",
+        "postgresql://localhost/sig"
+      ]
+    }
+  }
+}
+        \end{minted}
+    \end{columns}
+
+    \espaco
+    Com isso o agente pode consultar o esquema e os dados do PostGIS.
+\end{frame}
+
+% =========================================================
+\section{Skills}
+% =========================================================
+
+\begin{frame}{O que é uma skill?}
+    \textbf{Skill}: pacote de instruções (e arquivos de apoio) que o agente
+    carrega \textbf{somente quando a tarefa precisa}.
+
+    \espaco
+    \begin{itemize}
+        \item No início, o agente vê apenas o \textbf{nome e a descrição} de cada skill
+        \item Se a tarefa combina com a descrição, ele lê o resto
+        \item Pode trazer scripts, modelos e exemplos
+    \end{itemize}
+
+    \espaco
+    \begin{block}{Por que não colocar tudo no AGENTS.md?}
+        Porque o AGENTS.md é carregado \textbf{sempre}. Skills economizam
+        contexto: muito conhecimento disponível, pouco carregado.
+    \end{block}
+\end{frame}
+
+\begin{frame}{Instruções, skills e MCP}
+    \centering
+    \begin{tabular}{lll}
+        \toprule
+        & \textbf{Entra no contexto} & \textbf{Use para} \\
+        \midrule
+        \texttt{AGENTS.md} & Sempre & Regras gerais do projeto \\
+        \addlinespace
+        Skill & Quando a tarefa pede & Procedimentos específicos \\
+        \addlinespace
+        Servidor MCP & Descrição das ferramentas & Acesso a sistemas externos \\
+        \bottomrule
+    \end{tabular}
+
+    \espaco\espaco
+    \raggedright
+    \begin{exemplo}
+        ``Sempre use type hints'' $\rightarrow$ \texttt{AGENTS.md}\\
+        ``Como publicar uma camada no GeoServer'' $\rightarrow$ skill\\
+        ``Consultar o banco PostGIS'' $\rightarrow$ MCP
+    \end{exemplo}
+\end{frame}
+
+\begin{frame}[fragile]{Estrutura de uma skill}
+    \begin{columns}[T]
+        \column{0.4\textwidth}
+        \begin{minted}{text}
+.github/skills/
+  reprojecao/
+    SKILL.md
+    verificar_src.py
+        \end{minted}
+
+        \espaco
+        \begin{itemize}
+            \item Uma pasta por skill
+            \item \texttt{SKILL.md} é obrigatório
+            \item Cabeçalho YAML com \texttt{name} e \texttt{description}
+        \end{itemize}
+
+        \column{0.56\textwidth}
+        \begin{minted}{markdown}
+---
+name: reprojecao
+description: Use ao reprojetar dados
+  vetoriais ou raster, ou quando o
+  usuário mencionar SRC, EPSG,
+  datum ou UTM.
+---
+
+# Reprojeção de dados
+
+1. Rode `verificar_src.py <arquivo>`
+   para descobrir o SRC de origem.
+2. Para medir áreas e distâncias,
+   use o fuso UTM SIRGAS 2000 do dado
+   (EPSG:31981 a 31985).
+3. Nunca sobrescreva o original:
+   salve com sufixo `_utm`.
+        \end{minted}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Escrevendo boas skills}
+    \begin{itemize}
+        \item A \textbf{descrição} decide quando a skill é usada:
+              diga \textit{o que} faz e \textit{quando} usar
+        \item Instruções em passos curtos e verificáveis
+        \item Coloque código repetitivo em \textbf{scripts}, não no texto
+        \item Uma skill, um assunto
+    \end{itemize}
+
+    \espaco
+    \textbf{Outras formas de estender agentes}
+    \begin{itemize}
+        \item \textbf{Prompts reutilizáveis / slash commands}: atalhos que você chama
+        \item \textbf{Agentes personalizados / subagentes}: papéis com
+              ferramentas e instruções próprias
+        \item \textbf{Hooks}: comandos executados automaticamente em eventos
+              (ex.: rodar o formatador após cada edição)
+    \end{itemize}
+\end{frame}
+
+% =========================================================
+\section{Fluxo de trabalho com git}
+% =========================================================
+
+\begin{frame}{Ciclo de trabalho}
+    \centering
+    \begin{tikzpicture}[
+        node distance=0.5cm,
+        etapa/.style={draw, rounded corners, fill=PastelGreen!60,
+                      minimum width=2cm, minimum height=0.8cm, align=center,
+                      font=\footnotesize},
+        seta/.style={-{Stealth[length=2.5mm]}, thick}]
+        \node[etapa] (b) {Criar\\branch};
+        \node[etapa, right=of b] (t) {Pedir\\tarefa};
+        \node[etapa, right=of t] (d) {Revisar\\diff};
+        \node[etapa, right=of d] (x) {Rodar\\testes};
+        \node[etapa, right=of x] (c) {Commit\\e PR};
+        \draw[seta] (b) -- (t);
+        \draw[seta] (t) -- (d);
+        \draw[seta] (d) -- (x);
+        \draw[seta] (x) -- (c);
+        \draw[seta] (x.south) -- ++(0,-0.5) -| node[pos=0.25, below, font=\footnotesize] {falhou ou não gostou} (t.south);
+    \end{tikzpicture}
+
+    \espaco\espaco
+    \raggedright
+    \begin{itemize}
+        \item O \textbf{git é a sua rede de segurança}: tudo pode ser desfeito
+        \item Faça commits pequenos e frequentes
+        \item Nunca trabalhe direto na \texttt{main}
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Explorar, planejar, implementar}
+    Para tarefas maiores, não peça o código de imediato.
+
+    \espaco
+    \begin{enumerate}
+        \item \textbf{Explorar}: ``Leia o módulo de importação e explique como
+              os dados são validados. Não altere nada.''
+        \item \textbf{Planejar}: ``Proponha um plano para suportar GeoPackage.''
+              (modo \textbf{Plan})
+        \item \textbf{Revisar o plano}: corrija o rumo antes de gastar tempo
+        \item \textbf{Implementar}: ``Execute o plano. Rode os testes ao final.''
+    \end{enumerate}
+
+    \espaco
+    \begin{block}{Por quê?}
+        Corrigir um plano é barato. Corrigir 300 linhas de código na direção
+        errada é caro.
+    \end{block}
+\end{frame}
+
+\begin{frame}{Testes como verificação}
+    O agente precisa de uma forma \textbf{objetiva} de saber se acertou.
+
+    \espaco
+    \begin{itemize}
+        \item Testes automatizados (\texttt{pytest})
+        \item Um script que roda e produz uma saída esperada
+        \item Linters e verificação de tipos
+    \end{itemize}
+
+    \espaco
+    \begin{exemplo}
+        ``Escreva primeiro um teste que falha para a conversão de graus
+        decimais para GMS. Depois implemente até o teste passar.''
+    \end{exemplo}
+
+    \espaco
+    \begin{alertblock}{Atenção}
+        Confira se o agente não ``resolveu'' alterando o teste para passar.
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}{Revisão de código}
+    \begin{itemize}
+        \item \textbf{Você} é o responsável pelo código que entra no repositório
+        \item Leia o \textit{diff} inteiro antes do commit
+        \item Peça ao agente para explicar trechos que você não entendeu
+        \item Use um segundo agente (ou uma conversa nova) para revisar:
+              ``Revise as mudanças desta branch procurando bugs.''
+        \item No GitHub: o Copilot pode ser adicionado como revisor de um PR
+              (planos que incluem revisão)
+    \end{itemize}
+\end{frame}
+
+% =========================================================
+\section{Boas práticas e riscos}
+% =========================================================
+
+\begin{frame}{Pedidos eficazes}
+    \begin{columns}[T]
+        \column{0.48\textwidth}
+        \textbf{Vago}
+
+        \espaco
+        \textit{``Melhora esse código.''}
+
+        \espaco
+        \textit{``Faz um sistema de cadastro de imóveis.''}
+
+        \column{0.48\textwidth}
+        \textbf{Específico}
+
+        \espaco
+        \textit{``Em \texttt{area.py}, a função \texttt{calcular\_area} usa
+        coordenadas geográficas. Reprojete para UTM antes de calcular e
+        adicione um teste com um polígono conhecido.''}
+    \end{columns}
+
+    \espaco\espaco
+    \begin{itemize}
+        \item Diga \textbf{onde}, \textbf{o quê} e \textbf{como verificar}
+        \item Divida tarefas grandes em etapas
+        \item Dê exemplos de entrada e saída
+        \item Aponte código existente que serve de modelo
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Segurança}
+    \begin{itemize}
+        \item \textbf{Segredos}: o agente pode ler \texttt{.env} e chaves.
+              Não coloque credenciais no repositório nem no chat.
+        \item \textbf{Comandos destrutivos}: leia antes de aprovar.
+        \item \textbf{Dependências}: confira se o pacote sugerido existe e é o
+              correto (pacotes inventados são um vetor de ataque).
+        \item \textbf{\textit{Prompt injection}}: textos em arquivos, issues ou
+              páginas web podem conter instruções maliciosas que o agente
+              acaba seguindo.
+    \end{itemize}
+
+    \espaco
+    \begin{alertblock}{Regra}
+        O agente tem as mesmas permissões que você. Dê a ele só o acesso
+        de que a tarefa precisa.
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}{Custo e cotas}
+    \begin{itemize}
+        \item Todo uso consome tokens, mesmo em planos ``gratuitos''
+        \item Planos gratuitos têm \textbf{cota mensal}: quando acaba, para
+        \item Modelos maiores gastam a cota mais rápido
+        \item Tarefas longas no modo agente consomem muito mais que o chat
+    \end{itemize}
+
+    \espaco
+    \textbf{Economize}
+    \begin{itemize}
+        \item Use o modelo automático ou menor para tarefas simples
+        \item Comece conversas novas em vez de arrastar contexto antigo
+        \item Planeje antes: menos idas e voltas
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Agentes e aprendizado}
+    \begin{alertblock}{O risco}
+        Entregar código que funciona sem entender por quê.
+        Na prova, no estágio e no trabalho, quem responde é você.
+    \end{alertblock}
+
+    \espaco
+    \textbf{Use o agente para aprender:}
+    \begin{itemize}
+        \item Peça explicações, não só respostas
+        \item Tente resolver primeiro; use o agente para revisar
+        \item Leia todo código gerado e saiba explicá-lo
+        \item Desconfie quando ``funcionou de primeira'' sem você entender
+    \end{itemize}
+
+    \espaco
+    O agente acelera quem sabe o que quer. Ele não substitui saber.
+\end{frame}
+
+% =========================================================
+\section{Exercício}
+% =========================================================
+
+\begin{frame}{Exercício: agente na prática}
+    \textbf{Preparação}
+    \begin{enumerate}
+        \item Faça um \textit{fork} do repositório de exemplo da disciplina
+        \item Clone, abra no VS Code e ative o Copilot no modo \textbf{Agent}
+        \item Leia o \texttt{AGENTS.md} do projeto
+    \end{enumerate}
+
+    \espaco
+    \textbf{Tarefa}
+    \begin{enumerate}
+        \setcounter{enumi}{3}
+        \item Crie a branch \texttt{feature/geojson}
+        \item Peça ao agente um \textbf{plano} para: ler um CSV de pontos
+              (nome, lat, lon) e exportar GeoJSON em SIRGAS 2000
+        \item Revise o plano, peça a implementação com testes
+        \item Revise o \textit{diff}, rode os testes, faça commit e abra um PR
+    \end{enumerate}
+\end{frame}
+
+\begin{frame}{Desafio extra: sua própria skill}
+    \begin{enumerate}
+        \item Crie \texttt{.github/skills/validar-geometrias/SKILL.md}
+        \item Descreva os passos para checar geometrias inválidas com
+              geopandas (\texttt{is\_valid}, \texttt{make\_valid}) e
+              gerar um relatório
+        \item Em uma \textbf{conversa nova}, peça: ``Verifique se as geometrias
+              de \texttt{dados/lotes.gpkg} estão corretas.''
+        \item Confirme que o agente carregou a skill
+    \end{enumerate}
+
+    \espaco
+    \textbf{Entrega}: link do PR com o código, os testes e a skill.
+\end{frame}
+
+\begin{frame}{Resumo}
+    \begin{itemize}
+        \item LLMs preveem tokens e só sabem o que está no \textbf{contexto}
+        \item Agentes são LLMs em um \textbf{loop} com ferramentas
+        \item \texttt{AGENTS.md} dá contexto fixo; \textbf{skills} trazem
+              conhecimento sob demanda; \textbf{MCP} conecta sistemas externos
+        \item Git e testes são a rede de segurança
+        \item Planeje, peça com precisão, \textbf{revise sempre}
+        \item Você continua responsável pelo código
+    \end{itemize}
+\end{frame}
+
+\end{document}
