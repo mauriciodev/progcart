@@ -210,6 +210,62 @@ rubber.cache
 *.snm
 *.vrb
 
+## Build tool directories / latexmk extras:
+*.fdb_latexmk
+*.xdv
+*.auxlock
+*.listing
+*.lol
+*.loa
+
+## minted / pythontex:
+_minted*/
+*.pyg
+pythontex-files-*/
+*.pytxcode
+
+## Index (makeidx/imakeidx):
+*.idx
+*.ilg
+*.ind
+
+## Glossaries / acronyms:
+*.acn
+*.acr
+*.alg
+*.glg
+*.glo
+*.gls
+*.glsdefs
+*.ist
+
+## TikZ externalize:
+*.dpth
+*.md5
+*.figlist
+*.makefile
+
+## Misc packages (minitoc, todonotes, thmtools, xcolor, etc.):
+*.maf
+*.mtc
+*.mtc[0-9]*
+*.ptc
+*.tdo
+*.thm
+*.lox
+*.xcp
+*.upa
+*.upb
+*.nlo
+*.nls
+*.brf
+
+## Editor backups / autosaves:
+*.bak
+*.sav
+*.tex~
+*.backup
+
 
 exemplos_de_aula/*
 /lixo
@@ -221,3 +277,6 @@ aulas/aula_modelo.pdf
 /dados
 /llm_env
 /st_env
+
+# PDFs gerados na pasta dos fontes LaTeX (os oficiais ficam em aulas/)
+/aulas/modelo_latex/*.pdf
