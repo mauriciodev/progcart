@@ -168,35 +168,68 @@
 \end{frame}
 
 % =========================================================
-\section{De chatbot a agente}
+\section{Do autocompletar ao agente}
 % =========================================================
 
-\begin{frame}{Chatbot $\times$ agente}
+\begin{frame}{Três formas de usar um LLM no código}
     \begin{columns}[T]
-        \column{0.48\textwidth}
-        \textbf{Chatbot}
+        \column{0.32\textwidth}
+        \textbf{Autocompletar}
+        \begin{itemize}
+            \item Sugere enquanto você digita
+            \item \texttt{Tab} aceita
+            \item Você conduz
+        \end{itemize}
+
+        \column{0.32\textwidth}
+        \textbf{Chat}
         \begin{itemize}
             \item Recebe uma pergunta
             \item Devolve texto
             \item Você copia, cola e testa
         \end{itemize}
 
-        \column{0.48\textwidth}
+        \column{0.32\textwidth}
         \textbf{Agente}
         \begin{itemize}
             \item Recebe um \textbf{objetivo}
-            \item \textbf{Age} usando ferramentas
-            \item Observa o resultado e corrige
-            \item Repete até terminar
+            \item \textbf{Age} com ferramentas
+            \item Observa, corrige e repete
         \end{itemize}
     \end{columns}
 
-    \espaco\espaco
+    \espaco
     \begin{exemplo}
-        \textbf{Chatbot:} ``Como leio um shapefile com geopandas?''\\
+        \textbf{Autocompletar:} você digita \texttt{def reprojetar(gdf, epsg):}
+        e o corpo da função aparece em cinza.\\
+        \textbf{Chat:} ``Como leio um shapefile com geopandas?''\\
         \textbf{Agente:} ``Crie um script que lê \texttt{rios.shp}, reprojeta para
         SIRGAS 2000 / UTM 23S e salva em GeoPackage. Rode e confira.''
     \end{exemplo}
+\end{frame}
+
+\begin{frame}{Autocompletar de código}
+    O assistente mais antigo e ainda o mais usado no dia a dia.
+
+    \espaco
+    \begin{itemize}
+        \item A cada pausa na digitação, o editor envia ao modelo o trecho
+              \textbf{antes} e \textbf{depois} do cursor
+              (\textit{fill-in-the-middle})
+        \item A sugestão aparece como texto cinza (\textit{ghost text}):
+              \texttt{Tab} aceita, \texttt{Esc} descarta
+        \item Modelos \textbf{pequenos e rápidos}: a resposta precisa chegar
+              em fração de segundo
+        \item \textit{Next edit suggestions}: prevê a \textbf{próxima edição}
+              (ex.: renomeou uma variável, sugere os outros lugares)
+        \item Comentários e nomes claros guiam a sugestão
+    \end{itemize}
+
+    \espaco
+    \begin{block}{Limitações}
+        Não executa nada e vê pouco contexto além do arquivo aberto.
+        A sugestão \textbf{parece} certa: leia antes de aceitar.
+    \end{block}
 \end{frame}
 
 \begin{frame}{Uso de ferramentas (\textit{tool use})}
@@ -308,7 +341,7 @@
     \begin{itemize}
         \item \textbf{Copilot Free}: qualquer conta do GitHub, sem cartão
             \begin{itemize}
-                \item Inclui chat e \textbf{modo agente}, com cota mensal limitada
+                \item Inclui autocompletar, chat e \textbf{modo agente}, com cota mensal limitada
             \end{itemize}
         \item \textbf{Copilot para estudantes}: gratuito com verificação no
               \textbf{GitHub Education} (e-mail institucional / comprovante)
