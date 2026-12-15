@@ -18,6 +18,10 @@
 \fi
 
 \usepackage[utf8]{inputenc}
+% T1: letras acentuadas como um só glyph, para o texto copiado do PDF
+% não quebrar nos acentos (inclusive em blocos minted)
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
 \ifaulaenglish
 	\usepackage[english]{babel}
 \else

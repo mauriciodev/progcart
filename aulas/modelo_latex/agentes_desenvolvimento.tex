@@ -168,25 +168,25 @@
 \end{frame}
 
 % =========================================================
-\section{Do autocompletar ao agente}
+\section{Do chat ao agente}
 % =========================================================
 
 \begin{frame}{Três formas de usar um LLM no código}
     \begin{columns}[T]
         \column{0.32\textwidth}
-        \textbf{Autocompletar}
-        \begin{itemize}
-            \item Sugere enquanto você digita
-            \item \texttt{Tab} aceita
-            \item Você conduz
-        \end{itemize}
+        \textbf{Chat}
+		\begin{itemize}
+			\item Recebe uma pergunta
+			\item Devolve texto
+			\item Você copia, cola e testa
+		\end{itemize}
 
         \column{0.32\textwidth}
-        \textbf{Chat}
+        \textbf{Autocompletar}
         \begin{itemize}
-            \item Recebe uma pergunta
-            \item Devolve texto
-            \item Você copia, cola e testa
+        	\item Sugere enquanto você digita
+        	\item \texttt{Tab} aceita
+        	\item Você conduz
         \end{itemize}
 
         \column{0.32\textwidth}
@@ -200,12 +200,54 @@
 
     \espaco
     \begin{exemplo}
+    	\textbf{Chat:} ``Como leio um shapefile com geopandas?''\\
         \textbf{Autocompletar:} você digita \texttt{def reprojetar(gdf, epsg):}
         e o corpo da função aparece em cinza.\\
-        \textbf{Chat:} ``Como leio um shapefile com geopandas?''\\
         \textbf{Agente:} ``Crie um script que lê \texttt{rios.shp}, reprojeta para
         SIRGAS 2000 / UTM 23S e salva em GeoPackage. Rode e confira.''
     \end{exemplo}
+\end{frame}
+
+\begin{frame}{Autocompletar de código: o que acontece no editor}
+    \centering
+    \begin{tikzpicture}[
+        cod/.style={anchor=west, font=\ttfamily\scriptsize, inner sep=1pt},
+        seta/.style={-{Stealth[length=2.5mm]}, thick}]
+        % janela do editor
+        \fill[blue!10]   (0,0.25)   rectangle (6.6,-1.6);
+        \fill[orange!15] (0,-2.0)   rectangle (6.6,-3.4);
+        \draw[rounded corners, thick, gray] (0,0.85) rectangle (6.6,-3.4);
+        \fill[gray!25, rounded corners] (0.03,0.82) rectangle (6.57,0.35);
+        \node[anchor=west, font=\scriptsize] at (0.1,0.58) {\texttt{rios.py}};
+        % código antes do cursor (prefixo)
+        \node[cod] at (0.1,0)     {import geopandas as gpd};
+        \node[cod] at (0.1,-0.9)  {def reprojetar(gdf, epsg):};
+        \node[cod] at (0.1,-1.35) {\hspace{1.2em}\textquotesingle\textquotesingle\textquotesingle Reprojeta para o EPSG dado.\textquotesingle\textquotesingle\textquotesingle};
+        % linha do cursor com a sugestão
+        \draw[very thick] (0.42,-1.62) -- (0.42,-1.98);
+        \node[cod, text=gray, font=\ttfamily\scriptsize\itshape] (sug) at (0.45,-1.8)
+            {return gdf.to\_crs(epsg=epsg)};
+        % código depois do cursor (sufixo)
+        \node[cod] at (0.1,-2.7)  {rios = gpd.read\_file(\textquotesingle rios.shp\textquotesingle)};
+        \node[cod] at (0.1,-3.15) {rios = reprojetar(rios, 31983)};
+        % chaves
+        \draw[decorate, decoration={brace, amplitude=5pt}, thick, blue!70]
+            (6.75,0.25) -- (6.75,-1.6) coordinate[midway] (pre);
+        \draw[decorate, decoration={brace, amplitude=5pt}, thick, orange!80!black]
+            (6.75,-2.0) -- (6.75,-3.4) coordinate[midway] (suf);
+        % modelo
+        \node[draw, rounded corners, fill=PastelGreen!60, minimum width=2cm,
+              minimum height=1cm, align=center, font=\small] (mod) at (9.6,-1.6)
+              {Modelo\\[-2pt]{\scriptsize pequeno e rápido}};
+        \draw[seta, blue!70] ([xshift=6pt]pre) -- node[above, sloped, font=\scriptsize] {prefixo} (mod.north west);
+        \draw[seta, orange!80!black] ([xshift=6pt]suf) -- node[below, sloped, font=\scriptsize] {sufixo} (mod.south west);
+        \draw[seta, gray, dashed] (mod.west) -- node[above, font=\scriptsize, pos=0.3] {meio} (sug.east);
+    \end{tikzpicture}
+
+    \espaco
+    \raggedright
+    O texto em \textcolor{gray}{\textit{cinza}} é só uma sugestão:
+    \texttt{Tab} aceita, \texttt{Esc} descarta, continuar digitando ignora.
 \end{frame}
 
 \begin{frame}{Autocompletar de código}
@@ -299,7 +341,7 @@
 \end{frame}
 
 % =========================================================
-\section{Ferramentas}
+\section{Ferramentas de desenvolvimentos com IA}
 % =========================================================
 
 \begin{frame}{Panorama de agentes de código}
@@ -337,7 +379,7 @@
     \end{columns}
 \end{frame}
 
-\begin{frame}{GitHub Copilot: acesso}
+\begin{frame}{GitHub Copilot: acesso gratuito}
     \begin{itemize}
         \item \textbf{Copilot Free}: qualquer conta do GitHub, sem cartão
             \begin{itemize}
@@ -658,6 +700,40 @@ description: Use ao reprojetar dados
     \end{itemize}
 \end{frame}
 
+\begin{frame}{Quando o pedido é vago, o agente inventa}
+    \footnotesize
+    \textbf{Pedido:} \textit{``Vamos criar um pequeno jogo de rpg em python com
+    a biblioteca arcade. Utilize uv para gerenciar o ambiente. Crie a
+    documentação para trabalhar com agentes.''}
+
+    \vspace{0.1cm}
+    \centering
+    \includegraphics[width=0.95\textwidth, trim=0 134 0 244, clip]
+        {agentes_desenvolvimento_figs/bad_agent.png}
+
+    \raggedright
+    \begin{columns}[T]
+        \column{0.48\textwidth}
+        \begin{itemize}
+            \item Nome, regras e interface: \textbf{inventados}
+                  (10 arquivos, +449 linhas)
+            \item As docs registram as invenções como \textbf{decisões
+                  do projeto}
+            \item ``5 testes passaram'': testam o que o \textbf{agente}
+                  decidiu, não o que você queria
+        \end{itemize}
+
+        \column{0.50\textwidth}
+        \begin{block}{Pedido melhor}
+            \footnotesize
+            ``Quero criar um pequeno RPG em Python com arcade, usando uv.
+            \textbf{Antes de escrever código}, faça perguntas sobre o que não
+            está definido (nome, mecânicas, escopo). Depois proponha um plano
+            em \texttt{docs/PLANO.md}. \textbf{Não implemente até eu aprovar.}''
+        \end{block}
+    \end{columns}
+\end{frame}
+
 \begin{frame}{Explorar, planejar, implementar}
     Para tarefas maiores, não peça o código de imediato.
 
@@ -676,6 +752,60 @@ description: Use ao reprojetar dados
         Corrigir um plano é barato. Corrigir 300 linhas de código na direção
         errada é caro.
     \end{block}
+\end{frame}
+
+\begin{frame}{Documentação para acompanhar o projeto}
+    O chat se perde; \textbf{arquivos no repositório} ficam.
+
+    \espaco
+    \begin{columns}[T]
+        \column{0.42\textwidth}
+        \begin{itemize}
+            \item \texttt{README.md}: objetivo, como instalar e rodar
+            \item \texttt{docs/PLANO.md}: lista de etapas, marcadas ao concluir
+            \item \texttt{docs/DECISOES.md}: o que foi decidido e por quê
+        \end{itemize}
+
+        \column{0.55\textwidth}
+        \begin{exemplo}
+            \footnotesize
+            ``Leia o projeto e crie \texttt{README.md},
+            \texttt{docs/PLANO.md} e \texttt{docs/DECISOES.md}.
+            Em \texttt{AGENTS.md}, acrescente: \textit{leia o PLANO no início
+            de cada tarefa e, ao terminar, marque o que foi feito e registre
+            as decisões}. Não altere o código.''
+        \end{exemplo}
+    \end{columns}
+
+    \espaco
+    \begin{block}{No dia a dia}
+        Uma conversa nova começa com ``Leia \texttt{docs/PLANO.md} e siga para
+        a próxima etapa.'' Revise e faça commit desses arquivos junto com o código.
+    \end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Pedido modelo: iniciar a documentação}
+    \begin{minted}{text}
+Vamos iniciar a documentação deste projeto: [descreva em 2 ou 3 frases].
+Não escreva código.
+
+1. Faça no máximo 5 perguntas, só sobre o que muda o plano: objetivo,
+   quem vai usar, o que é "pronto" na primeira versão. Sugira uma
+   resposta para cada uma.
+2. Tecnologias e detalhes técnicos: proponha você, com justificativa curta.
+3. Crie apenas: README.md, AGENTS.md (curto: comandos, convenções,
+   regras), docs/PLANO.md (etapas a marcar) e docs/DECISOES.md
+   (decisão, motivo, decidido ou proposto).
+4. O que eu não definir, marque como A DEFINIR. Não invente.
+5. No AGENTS.md, inclua a regra: ler o PLANO no início de cada tarefa
+   e atualizá-lo ao terminar.
+6. Rode os comandos que documentar para confirmar que funcionam.
+    \end{minted}
+
+    \vspace{0.15cm}
+    \footnotesize
+    Revise a documentação, faça o commit e só então peça:
+    ``Leia \texttt{docs/PLANO.md} e implemente a primeira etapa.''
 \end{frame}
 
 \begin{frame}{Testes como verificação}
