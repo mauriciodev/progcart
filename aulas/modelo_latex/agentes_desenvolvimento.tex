@@ -421,6 +421,13 @@
         \item Use \texttt{\#arquivo} para colocar um arquivo no contexto
         \item Escolha o modelo no seletor do chat
     \end{itemize}
+
+    \espaco
+    \begin{alertblock}{Atenção ao modo \textit{Auto}}
+        No \textit{Auto}, o Copilot escolhe o modelo e pode usar um menor,
+        que segue pior as instruções. Para tarefas no modo agente,
+        escolha o modelo você mesmo.
+    \end{alertblock}
 \end{frame}
 
 \begin{frame}{Demonstração}
@@ -489,6 +496,30 @@
 
     \espaco
     {\footnotesize Mantenha curto: tudo aqui consome contexto em \textbf{toda} sessão.}
+\end{frame}
+
+\begin{frame}[fragile]{Regras para o agente não se precipitar}
+    \footnotesize
+    Escreva uma vez no arquivo de instruções em vez de repetir em todo pedido:
+
+    \begin{minted}[fontsize=\scriptsize]{markdown}
+## Como trabalhar neste projeto
+- Antes de escrever código, leia `docs/PLANO.md` e os arquivos envolvidos.
+- Se o pedido tiver algo não definido (nome, comportamento, formato,
+  escopo), PARE e pergunte. Não invente.
+- Para tarefas com mais de um arquivo ou mais de ~30 linhas: apresente
+  um plano curto (arquivos e mudanças) e espere minha aprovação.
+- Faça só o que foi pedido. Não crie arquivos, não adicione dependências
+  e não refatore código fora da tarefa.
+- Ao terminar: rode os testes, mostre o resultado e liste o que mudou.
+  Não diga que funcionou sem ter rodado.
+- Se algo falhar duas vezes, pare e explique em vez de tentar de novo.
+    \end{minted}
+
+    \begin{itemize}
+        \item Regras \textbf{curtas e imperativas}: modelos menores seguem melhor
+        \item Aumentam a chance de o agente perguntar, mas \textbf{não garantem}
+    \end{itemize}
 \end{frame}
 
 \begin{frame}{Gerenciamento de contexto}
