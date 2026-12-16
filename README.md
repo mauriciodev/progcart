@@ -9,7 +9,7 @@ Professor: Maurício C. M. de Paulo - D.Sc.
 ### Introdução ao Python
 - [Aula 1 - Ambiente de desenvolvimento](aulas/introducao.pdf) (ok)
 - [Aula 2 - Git - Controle de versões de arquivos](aulas/GIT.pdf) (ok)
-- [Aula X - Agentes no desenvolvimento de software](aulas/agentes_desenvolvimento.pdf)
+- [Aula X - Agentes no desenvolvimento de software](aulas/agentes_desenvolvimento.pdf) (Em trabalho)
 - [Aula 3 - Estruturas de dados em python](aulas/estruturas_dados_python.pdf) (ok)
 - [Aula 4,5,6 - Python orientado a objetos](aulas/Python_oop.pdf) (ok)
 
@@ -20,30 +20,30 @@ Professor: Maurício C. M. de Paulo - D.Sc.
 - [Projeto 1 - Plugin Hello Map](https://github.com/mauriciodev/progcart/raw/refs/heads/main/projeto_1_pyqt_qgis/docs/projeto1.odp)
 
 ### Cadernos Jupyter e desenvolvimento Web
-- [Aula 10 Geopandas com cadernos Jupyter com e Leafmap](aulas/geopandas_jupyter_leafmap.pdf) (Ok)
+- [Aula 10 Geopandas com cadernos Jupyter com e Leafmap](aulas/geopandas_jupyter_leafmap.pdf) (ok)
 - [Laboratório de Geopandas e Leafmap](https://colab.research.google.com/github/mauriciodev/progcart/blob/main/aulas/jupyter/geopandas_jupyter_leafmap.ipynb)
-- [Aula 11 Interfaces web rápidas](aulas/interfaces_web_rapidas.pdf) (Ok)
-- [Laboratório de IPyWidgets](https://colab.research.google.com/github/mauriciodev/progcart/blob/main/aulas/jupyter/widgets.ipynb)
+- [Aula 11 Interfaces web rápidas](aulas/interfaces_web_rapidas.pdf) (ok)
+- [Laboratório de IPyWidgets](https://colab.research.google.com/github/mauriciodev/progcart/blob/main/aulas/jupyter/widgets.ipynb) 
 - [Projeto 2](https://github.com/mauriciodev/progcart/raw/refs/heads/main/projeto_2_geopandas/docs/projeto2.pptx): Desenvolver um aplicativo web que baixa os dados de um determinado endereço, mostra a tabela de atributos e um mapa.
 
 ### Bancos de dados e operações espaciais
-- [Aula 12 Contêineres](aulas/containeres.pdf) (Ok)
-- [Aula 13 Bancos de dados relacionais](aulas/bancos_de_dados_relacionais.pdf) (Iniciado)
-- [Aula 14 Bancos de dados relacionais 2](aulas/banco_de_dados_relacionais_2.pdf)
-- [ORM com SQLAlchemy e FastAPI](aulas/banco_de_dados_relacionais_ORM.pdf)
-- [Laboratório de SQL em DuckDB](https://colab.research.google.com/github/mauriciodev/progcart/blob/main/aulas/jupyter/duckdb_brasil.ipynb)
+- [Aula 12 Contêineres](aulas/containeres.pdf) (ok)
+- [Aula 13 Bancos de dados relacionais](aulas/bancos_de_dados_relacionais.pdf) (ok)
+- [Aula 14 Bancos de dados relacionais 2](aulas/banco_de_dados_relacionais_2.pdf) (ok)
+- [ORM com SQLAlchemy e FastAPI](aulas/banco_de_dados_relacionais_ORM.pdf) (Iniciado)
+- [Laboratório de SQL em DuckDB](https://colab.research.google.com/github/mauriciodev/progcart/blob/main/aulas/jupyter/duckdb_brasil.ipynb) (Iniciado)
 - [Projeto 3](https://github.com/mauriciodev/progcart/raw/refs/heads/main/projeto_3_geoprocessamento/docs/projeto3.pptx): Desenvolver um plugin de QGIS que acessa tabelas em PostgreSQL e executa consultas.
 - [Aula 15 Serviços web de geoinformação](aulas/Servi%C3%A7os_web_geogr%C3%A1ficos.pdf)
 
 ### Geoprocessamento no PyQGIS
-- [Aula Extra PyQGIS - Geometrias](aulas/pyqgis_geometries.pdf) (Iniciado)
-- [Aula Extra Operações espaciais no QGIS](aulas/operacoes_espaciais_qgis.pdf) (Iniciado)
-- [Aula Extra PyQGIS plugin de geoprocessamento](aulas/pyqgis_processing_plugin.pdf) (Iniciado)
+- [Aula Extra PyQGIS - Geometrias](aulas/pyqgis_geometries.pdf) (ok)
+- [Aula Extra Operações espaciais no QGIS](aulas/operacoes_espaciais_qgis.pdf) (ok)
+- [Aula Extra PyQGIS plugin de geoprocessamento](aulas/pyqgis_processing_plugin.pdf) (ok)
 - [Projeto Extra](https://github.com/mauriciodev/progcart/raw/refs/heads/main/projeto_4/projeto4.pptx)
 
 
 ### Extras
-- [Processamento paralelo em Python](aulas/concurrent_future.pdf) (Ok)
+- [Processamento paralelo em Python](aulas/concurrent_future.pdf) (ok)
 - [Aula 9 Geoprocessamento](aulas/geoprocessamento.pdf) (Iniciado)
 - [Comandos de terminal](aulas/comandos_de_terminal.pdf) (Iniciado)
 - [Conceitos de projetos ágeis](aulas/metodologias_ageis.pdf) (Iniciado)
