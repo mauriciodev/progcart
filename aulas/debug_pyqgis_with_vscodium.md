@@ -1,8 +1,8 @@
-# Debug de código python no QGIS usando VSCodium
+# Debug de código python no QGIS usando VSCode
 
 Primeiro, instale o plugin **debug_vs_plugin** (Obrigado, Luiz Motta!)
 
-No VSCodium, aperte **Ctrl+Shift+P** para abrir a barra de comandos.
+No VSCode, aperte **Ctrl+Shift+P** para abrir a barra de comandos.
 - Debug: Add Configuration...
 - Python Debugger
 - Remote Attach

@@ -9,6 +9,10 @@
     
 \input{capa}
 
+\sumario
+
+\section{Python?}
+
 \begin{frame}{Python (em 2026?)}
     \begin{figure}
         \includegraphics[width=0.7\textwidth]{./introducao_figs/python2025.jpeg}
@@ -74,6 +78,8 @@
     
 \end{frame}
 
+
+\section{Avaliações}
 \begin{frame}{Projetos}
     \begin{itemize}
         \item Plugin Hello Map
@@ -126,10 +132,11 @@
         \item Programação em pares (Extreme Programming - XP)
     \end{itemize}
     \begin{figure}
-        \includegraphics[width=\textwidth]{./introducao_figs/xp.png}
+        \includegraphics[width=\textwidth,height=0.55\textheight,keepaspectratio]{./introducao_figs/xp.png}
     \end{figure}
 \end{frame}
 
+\section{Ambientes virtuais para o Python}
 
 \begin{frame}{Instalação do Python (com ambientes virtuais)}
 Ambientes virtuais em Python: 
@@ -140,7 +147,7 @@ Ambientes virtuais em Python:
     \item Facilita a reprodução do ambiente em outros computadores
     \item Reduz riscos de quebrar aplicações existentes ao instalar novos pacotes
 \end{itemize}
-\textbf{Principal objetivo}: instalar GDAL e QGIS
+\textbf{Principal requisito nesta disciplina}: instalar GDAL e QGIS
 \end{frame}
 
 \begin{frame}{Instalação do Python (com ambientes virtuais)}
@@ -155,23 +162,23 @@ Ambientes virtuais em Python:
         
         pip + venv &
         Pacotes Python &
-        Virtual no projeto &
+        Por pasta &
         Padrão do Python \\ \midrule
         
         uv &
-        pip + venv rápido &
-        Ambientes e projetos &
-        Alto desempenho \\ \midrule
+        Pacotes Python &
+        Por pasta &
+        Modernização do pip + venv \\ \midrule
         
-        Conda &
-        Pacotes diversos &
+        conda &
+        Pacotes Python e compilados (C/C++/Rust) &
         Estrutura Conda &
         Ciência de dados \\ \midrule
         
-        Pixi &
-        Alternativa ao Conda &
-        Estilo Conda &
-        Substituto moderno \\
+        pixi &
+        Pacotes Python e compilados (C/C++/Rust) &
+        Por pasta &
+        Modernização do conda \\
         
         \bottomrule
     \end{tabular}
@@ -208,6 +215,7 @@ Ambientes virtuais em Python:
     
 \end{frame}
 
+\subsection{pixi}
 \begin{frame}[fragile]{Pixi: Criando um projeto Pixi}
     
     \textbf{Passo 1: criar o projeto}
@@ -286,8 +294,8 @@ pixi run qgis
         \item Projeto mais organizado e reproduzível
     \end{itemize}
 \end{frame}
-
-\begin{frame}[fragile]{Inicialização de ambiente com uv}
+\subsection{uv}
+\begin{frame}[fragile]{uv: Inicialização de ambiente com uv}
 
     \textbf{O que é o uv?}
     Gerenciador moderno de:
@@ -321,7 +329,7 @@ cd projeto_geo
     
 \end{frame}
 
-\begin{frame}[fragile]{Instalação do GeoPandas com uv}
+\begin{frame}[fragile]{uv: Instalação de pacotes}
     
     \textbf{Instalando o GeoPandas:}
     
@@ -354,51 +362,49 @@ print(gpd.__version__)
     
 \end{frame}
 
-
+\section{Ambiente de desenvolvimento}
 
 \begin{frame}{Interface de desenvolvimento}
     \textbf{Integrated Development Environment (IDE)}\\
-    \textbf{VSCodium}: \url{https://vscodium.com/}
+    \textbf{VSCode}: \url{https://code.visualstudio.com/}
     \begin{columns}[t]
         \begin{column}[t]{0.48\textwidth}
-
-            Versão \textbf{código aberto} do VS Code.
-            
             \textbf{Usaremos para:}
             \begin{itemize}
                 \item Escrever código Python
                 \item Depuração (Debug)
-                \item Controle de versões de código (Git)
                 \item Cadernos Jupyter
                 \item Desenhar diagramas
                 \begin{itemize}
                     \item Fluxogramas
                     \item UML: Classes
                 \end{itemize}
+                \item Controlar agentes de código
             \end{itemize}
+        Usaremos?
         \end{column}
         
         \begin{column}[t]{0.48\textwidth}
-            \colimage{./introducao_figs/ides.png}
+            \colimage[height=0.6\textheight]{./introducao_figs/ides.png}
         \end{column}
     \end{columns}   
 \end{frame}
 
 \begin{frame}[fragile]{Interface de desenvolvimento}
-    Caso ainda não tenha instalado, esta é a hora de instalar o VSCodium.
-    Acessar \url{https://github.com/VSCodium/vscodium/releases}
+    Caso ainda não tenha instalado, esta é a hora de instalar o VSCode.
+    Acessar \url{https://code.visualstudio.com/download}
     \begin{itemize}
-        \item Windows: Baixar o arquivo VSCodiumUserSetup-x64-1.108.20787.exe e executar.
-        \item Linux: Baixar o arquivo .deb e instalar com: 
+        \item Windows: Baixar o instalador \textit{User Installer} (x64) e executar.
+        \item Linux: Baixar o arquivo .deb e instalar com:
         \\ \begin{minted}{bash}
-dpkg -i codium_1.108.20787_amd64.deb
+sudo apt install ./code_*_amd64.deb
         \end{minted}
             
             
     \end{itemize}
 \end{frame}
 
-\begin{frame}{Copilotos de desenvolvimento}
+\begin{frame}{Modelos de linguagem no desenvolvimento}
     Origem: StackOverflow \url{https://stackoverflow.com/}
     
     \begin{itemize}
@@ -411,39 +417,42 @@ dpkg -i codium_1.108.20787_amd64.deb
     \end{itemize}
     Entre outros, incluindo alguns especializados.
     
+    \centering
     \espaco
     Não confie cegamente no trabalho de outra pessoa.  
     
     \espaco
-    \centering
     \textbf{\Large{Muito menos no de uma IA.}}
 \end{frame}
 
-\begin{frame}{VSCodium: Copilotos de desenvolvimento}
-    Extensões disponíveis no VSCode/VSCodium:
+\begin{frame}{VSCode: Copilotos de desenvolvimento}
+    Extensões disponíveis no VSCode:
     \begin{itemize}
-        \item GitHub Copilot (nativo)
+        \item GitHub Copilot (nativo, acesso com a conta do GitHub)
         \item Gemini
-        \item CodeGPT
-        \item Continue.dev + Ollama \textbf{Instalação local}     
+        \item Codex
+        \item CLine (acessa modelos locais)
     \end{itemize}
     \espaco
     Cuidados:
     \begin{itemize}
-        \item Seu código é compartilhado com o dono do serviço (exceto se o serviço for seu).
+        \item Seu código é compartilhado com o dono do serviço (exceto em modelos locais).
         \item É fácil consumir todos os limites de uso das versões gratuitas.
     \end{itemize}
+    \espaco
+    \centering
+	\textbf{Falaremos sobre agentes posteriormente, incluindo Claude Code, Google Antigravity e ChatGPT codex.}
 \end{frame}
 
 
-\begin{frame}{VSCodium: Fluxograma}
+\begin{frame}{VSCode: Fluxograma}
     \begin{columns}[t]
         \begin{column}[t]{0.48\textwidth}
             
             \begin{itemize}
                 \item Arquivo: \url{projeto/docs/fluxograma.drawio}
                 \item Abrir com: \url{https://www.drawio.com/}
-                \item VSCodium Draw.io Integration (Autor: Hediet)
+                \item VSCode Draw.io Integration (Autor: Hediet)
                 \item Tutorial de edição: \url{https://www.drawio.com/doc/getting-started-basic-flow-chart}
             \end{itemize}
         \end{column}
@@ -455,13 +464,13 @@ dpkg -i codium_1.108.20787_amd64.deb
 \end{frame}
 
 
-\begin{frame}{VSCodium: Diagramas de classes (UML)}
+\begin{frame}{VSCode: Diagramas de classes (UML)}
     \begin{columns}[t]
         \begin{column}[t]{0.48\textwidth}
             \begin{itemize}
                 \item Arquivo: \url{projeto/docs/diagrama_de_classes.drawio}
                 \item Abrir com: \url{https://www.drawio.com/}
-                \item VSCodium Draw.io Integration (Autor: Hediet)
+                \item VSCode Draw.io Integration (Autor: Hediet)
                 \item Tutorial de edição: \url{https://www.drawio.com/blog/uml-class-diagrams}
             \end{itemize}
         \end{column}
@@ -472,7 +481,7 @@ dpkg -i codium_1.108.20787_amd64.deb
     \end{columns}   
 \end{frame}
 
-\begin{frame}{VSCodium: Depuração (Debug)}
+\begin{frame}{VSCode: Depuração (Debug)}
     
     O \textbf{debug} permite executar o programa passo a passo,
     inspecionando valores e o fluxo do código.
@@ -481,7 +490,7 @@ dpkg -i codium_1.108.20787_amd64.deb
     
     \textbf{Passos básicos:}
     \begin{itemize}
-        \item Abrir o arquivo Python no VSCodium
+        \item Abrir o arquivo Python no VSCode
         \item Definir \textbf{breakpoints} (clique à esquerda da linha)
         \item Iniciar o modo Debug
     \end{itemize}
@@ -495,7 +504,7 @@ dpkg -i codium_1.108.20787_amd64.deb
     \end{itemize}
 
     %\textbf{Vantagem principal:}  Entender \textbf{como} o programa executa, não apenas o resultado final.\\
-    \textbf{Alterar as configurações do VSCodium devido a um bug do Pixi}
+    \textbf{Alterar as configurações do VSCode devido a um bug do Pixi}
     \begin{itemize}
         \item File - Preferences - Settings
         \item Python - Terminal: Activate Environment - Disable
@@ -504,74 +513,49 @@ dpkg -i codium_1.108.20787_amd64.deb
     
 \end{frame}
 
-\begin{frame}[fragile]{VSCodium: Debug com Pixi}
-    
-    \textbf{Objetivo:}  
-    Depurar um código Python usando o \textbf{ambiente Pixi} dentro do VSCodium.
-    
-    \vspace{0.3cm}
-    
-    \textbf{Passo 1 — Abrir o projeto Pixi}
-    \begin{itemize}
-        \item Abra a pasta do projeto no VSCodium
-        \item O arquivo \texttt{pixi.toml} deve estar na raiz
-    \end{itemize}
-    
-    \vspace{0.3cm}
-    
-    \textbf{Passo 2 — Ativar o ambiente Pixi no terminal}
-    \begin{minted}{bash}
-pixi shell
-    \end{minted}
-    
-    Isso garante que o Python e as dependências corretas estejam ativos.
-    
-    \vspace{0.3cm}
-    
-    \textbf{Passo 3 — Configurar o Debug}\\
-    No menu \textit{Run and Debug}, escolha:
-    \begin{itemize}
-        \item \textbf{Python File}
-        \item O VSCodium usará o Python do ambiente Pixi
-    \end{itemize}
-    
-    \vspace{0.3cm}
-    
-    \textbf{Passo 4 — Depurar}
-    \begin{itemize}
-        \item Coloque breakpoints no código
-        \item Inicie o Debug
-        \item Use \textit{Step Over / Step Into}
-    \end{itemize}
-    
-    \vspace{0.3cm}
-    
-    \textbf{Resultado:}  
+\begin{frame}{VSCode: Debug com Pixi}
+
+    \textbf{Objetivo:}
+    Depurar um código Python usando o \textbf{ambiente Pixi} dentro do VSCode.
+
+    \espaco
+    \begin{enumerate}
+        \item \textbf{Abrir o projeto:} abra no VSCode a pasta do projeto
+              (com o \texttt{pixi.toml} na raiz).
+        \item \textbf{Selecionar o interpretador:} \texttt{Ctrl+Shift+P} →
+              \textit{Python: Select Interpreter}
+              (se não aparecer, rode \texttt{pixi install}):
+              \begin{itemize}
+                  \item Linux: \texttt{.pixi/envs/default/bin/python}
+                  \item Windows: \texttt{.pixi\textbackslash envs\textbackslash default\textbackslash python.exe}
+              \end{itemize}
+        \item \textbf{Configurar o Debug:} em \textit{Run and Debug}, escolha
+              \textbf{Python File}; o debug usará o interpretador selecionado.
+        \item \textbf{Depurar:} coloque breakpoints, inicie o Debug e use
+              \textit{Step Over / Step Into}.
+    \end{enumerate}
+
+    \espaco
+    \textbf{Resultado:}
     Código executado no \textbf{ambiente isolado do Pixi}, com depuração completa.
-    
+
 \end{frame}
 
+\begin{frame}[fragile]{Exercício}
+    Usando um \texttt{for}, imprima cada tipo de geometria disponível
+    (o Shapely é instalado junto com o GeoPandas):
 
+    \begin{minted}{python}
+import shapely
 
+for tipo in shapely.GeometryType:
+    print(tipo.name, tipo.value)
+    \end{minted}
 
-
-
-
-%\begin{frame}{Cronograma de aulas}
-%   
-%\end{frame}
-
-
-%\begin{frame}{titulo}
-%   
-%\end{frame}
-
-%\begin{frame}[fragile]{Código Python}
-%   \begin{minted}{python}
-%   def soma(a, b):
-%  return a + b
-%   \end{minted}
-%\end{frame}
+    \espaco
+    \textbf{Use o modo Debug:} coloque um \textbf{breakpoint} na linha do \texttt{print}
+    e execute o \texttt{for} passo a passo, observando a variável \texttt{tipo} a cada iteração.
+\end{frame}
 
 
 
