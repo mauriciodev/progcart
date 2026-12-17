@@ -1,21 +1,6 @@
 \documentclass{beamer}
 
 \usepackage{aula}
-\usetikzlibrary{positioning,arrows.meta,shadows}
-\definecolor{CorCliente}{RGB}{70,140,200}
-\definecolor{CorServidor}{RGB}{230,140,50}
-\definecolor{CorBanco}{RGB}{70,160,100}
-\tikzset{
-    caixa/.style={draw=#1!75!black, fill=#1!15, thick, rounded corners=6pt,
-        minimum width=3.2cm, minimum height=1.3cm, align=center, font=\small,
-        drop shadow={opacity=0.2, shadow xshift=1.5pt, shadow yshift=-1.5pt}},
-    caixa/.default=gray,
-    seta/.style={-{Stealth[length=7pt]}, line width=1.2pt, draw=#1!80!black},
-    seta/.default=gray,
-    rotulo/.style={font=\scriptsize, text=black!80, align=center, inner sep=3pt},
-    nota/.style={font=\footnotesize\itshape, text=black!60, align=center},
-}
-\newcommand{\passo}[1]{\tikz[baseline=(n.base)]\node[circle, fill=black!70, text=white, font=\tiny\bfseries, inner sep=1pt, minimum size=9pt](n){#1};}
 \title{Interfaces web rápidas}
 \date{\today}
 

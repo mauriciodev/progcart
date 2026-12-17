@@ -42,24 +42,16 @@
         
         \centering
         
-        \begin{tikzpicture}[>=Stealth]
-            
-            \node (x1) at (0,1) {$x_1$};
-            \node (x2) at (0,0) {$x_2$};
-            \node (x3) at (0,-1) {$x_3$};
-            
-            \node[circle,draw] (sum) at (3,0) {$\sum$};
-            
-            \node (y) at (5,0) {$y$};
-            
-            \draw[->] (x1) -- node[above] {$w_1$} (sum);
-            \draw[->] (x2) -- node[above] {$w_2$} (sum);
-            \draw[->] (x3) -- node[below] {$w_3$} (sum);
-            
-            \draw[->] (sum) -- (y);
-            
-            \node at (3,-1.5) {$+\,b$};
-            
+        \begin{tikzpicture}[x=1cm, y=1cm]
+            \foreach \i/\y in {1/1.1, 2/0, 3/-1.1}
+                \node[neuronio=CorAzul, minimum size=0.7cm] (x\i) at (0,\y) {$x_\i$};
+            \node[neuronio=CorLaranja, minimum size=1.1cm, font=\large] (sum) at (3.2,0) {$\Sigma$};
+            \node[neuronio=CorVerde, minimum size=0.7cm] (y) at (5.4,0) {$y$};
+            \foreach \i in {1,2,3}
+                \draw[seta=CorAzul, line width=0.9pt] (x\i) -- node[rotulo, pos=0.4, fill=white, inner sep=1pt]{$w_\i$} (sum);
+            \draw[seta=CorLaranja, line width=0.9pt] (sum) -- (y);
+            \node[rotulo, font=\small] (b) at (3.2,-1.6) {$+\,b$ (viés)};
+            \draw[seta=CorCinza, line width=0.9pt] (b) -- (sum);
         \end{tikzpicture}
         
     \end{frame}
@@ -96,24 +88,21 @@
         
         \centering
         
-        \begin{tikzpicture}[>=Stealth]
-            
-            \node (x1) at (0,1) {$x_1$};
-            \node (x2) at (0,0) {$x_2$};
-            \node (x3) at (0,-1) {$x_3$};
-            
-            \node[circle,draw,minimum size=1.5cm] (neuron) at (3,0) {$\sigma$};
-            
-            \node (y) at (5,0) {$y$};
-            
-            \draw[->] (x1) -- node[above] {$w_1$} (neuron);
-            \draw[->] (x2) -- node[above] {$w_2$} (neuron);
-            \draw[->] (x3) -- node[below] {$w_3$} (neuron);
-            
-            \draw[->] (neuron) -- (y);
-            
-            \node at (3,-1.5) {$+\,b$};
-            
+        \begin{tikzpicture}[x=1cm, y=1cm]
+            \foreach \i/\y in {1/1.1, 2/0, 3/-1.1}
+                \node[neuronio=CorAzul, minimum size=0.7cm] (x\i) at (0,\y) {$x_\i$};
+            \node[neuronio=CorLaranja, minimum size=1.7cm] (n) at (3.4,0) {};
+            \draw[CorLaranja!75!black, thick] (n.north) -- (n.south);
+            \node at ($(n.center)+(-0.42,0)$) {$\Sigma$};
+            \node at ($(n.center)+(0.42,0)$) {$\sigma$};
+            \node[neuronio=CorVerde, minimum size=0.7cm] (y) at (6,0) {$y$};
+            \foreach \i in {1,2,3}
+                \draw[seta=CorAzul, line width=0.9pt] (x\i) -- node[rotulo, pos=0.4, fill=white, inner sep=1pt]{$w_\i$} (n);
+            \draw[seta=CorLaranja, line width=0.9pt] (n) -- (y);
+            \node[rotulo] at ($(n.north)+(-0.55,0.3)$) {soma};
+            \node[rotulo] at ($(n.north)+(0.6,0.3)$) {ativação};
+            \node[rotulo, font=\small] (b) at (3.4,-1.75) {$+\,b$ (viés)};
+            \draw[seta=CorCinza, line width=0.9pt] (b) -- (n);
         \end{tikzpicture}
         
     \end{frame}
@@ -144,24 +133,14 @@
         
         \begin{center}
             
-            \begin{tikzpicture}[>=Stealth]
-                
-                \node at (0,2) {\textbf{Regressão Linear}};
-                
-                \node (x1) at (-2,1) {$x_1$};
-                \node (x2) at (-2,0) {$x_2$};
-                \node (x3) at (-2,-1) {$x_3$};
-                
-                \node[circle,draw] (sum) at (0,0) {$\sum$};
-                
-                \node (y) at (2,0) {$y$};
-                
-                \draw[->] (x1) -- (sum);
-                \draw[->] (x2) -- (sum);
-                \draw[->] (x3) -- (sum);
-                
-                \draw[->] (sum) -- (y);
-                
+            \begin{tikzpicture}[x=1cm, y=1cm]
+                \node[font=\bfseries] at (0,1.9) {Regressão Linear};
+                \foreach \i/\y in {1/1.0, 2/0, 3/-1.0}
+                    \node[neuronio=CorAzul, minimum size=0.65cm] (x\i) at (-2,\y) {$x_\i$};
+                \node[neuronio=CorLaranja, minimum size=1cm, font=\large] (sum) at (0,0) {$\Sigma$};
+                \node[neuronio=CorVerde, minimum size=0.65cm] (y) at (2,0) {$y$};
+                \foreach \i in {1,2,3} \draw[seta=CorAzul, line width=0.9pt] (x\i) -- (sum);
+                \draw[seta=CorLaranja, line width=0.9pt] (sum) -- (y);
             \end{tikzpicture}
             
         \end{center}
@@ -181,27 +160,19 @@
         
         \centering
         
-        \begin{tikzpicture}[>=Stealth]
-            
-            \node[circle,draw] (x1) at (0,1) {};
-            \node[circle,draw] (x2) at (0,0) {};
-            \node[circle,draw] (x3) at (0,-1) {};
-            
-            \node[circle,draw] (h1) at (2,1) {};
-            \node[circle,draw] (h2) at (2,0) {};
-            \node[circle,draw] (h3) at (2,-1) {};
-            
-            \node[circle,draw] (y) at (4,0) {};
-            
-            \draw[->] (x1) -- (h1);
-            \draw[->] (x1) -- (h2);
-            \draw[->] (x2) -- (h2);
-            \draw[->] (x3) -- (h3);
-            
-            \draw[->] (h1) -- (y);
-            \draw[->] (h2) -- (y);
-            \draw[->] (h3) -- (y);
-            
+        \begin{tikzpicture}[x=1cm, y=0.85cm]
+            % camadas: entrada (3), ocultas (4 e 4), saída (1)
+            \foreach \i in {1,...,3} \node[neuronio=CorAzul, minimum size=0.55cm] (a\i) at (0, 2-\i) {};
+            \foreach \i in {1,...,4} \node[neuronio=CorLaranja, minimum size=0.55cm] (b\i) at (2.2, 2.5-\i) {};
+            \foreach \i in {1,...,4} \node[neuronio=CorLaranja, minimum size=0.55cm] (c\i) at (4.4, 2.5-\i) {};
+            \node[neuronio=CorVerde, minimum size=0.55cm] (d1) at (6.6, 0) {};
+            \foreach \i in {1,...,3} \foreach \j in {1,...,4} \draw[CorCinza!70, line width=0.5pt] (a\i) -- (b\j);
+            \foreach \i in {1,...,4} \foreach \j in {1,...,4} \draw[CorCinza!70, line width=0.5pt] (b\i) -- (c\j);
+            \foreach \i in {1,...,4} \draw[CorCinza!70, line width=0.5pt] (c\i) -- (d1);
+            \foreach \x/\t in {0/entrada, 2.2/oculta 1, 4.4/oculta 2, 6.6/saída}
+                \node[rotulo] at (\x,-2.5) {\t};
+            \draw[decorate, decoration={brace, amplitude=5pt}, thick, CorLaranja!80!black] (1.9,2.0) -- (4.7,2.0)
+                node[midway, above=4pt, rotulo]{camadas ocultas (profundidade)};
         \end{tikzpicture}
         
     \end{frame}

@@ -79,23 +79,19 @@ docker run hello-world
     
     \begin{center}
         
-        \begin{tikzpicture}[node distance=1cm]
-            
-            \node[draw, rectangle, minimum width=3cm] (app) {Aplicação};
-            
-            \node[draw, rectangle, minimum width=4cm, below of=app] (container)
-            {Container  (bibliotecas + runtime)};
-            
-            \node[draw, rectangle, minimum width=4cm, below of=container] (engine)
-            {Docker Engine};
-            
-            \node[draw, rectangle, minimum width=4cm, below of=engine] (os)
-            {Sistema Operacional};
-            
-            \draw[->] (app) -- (container);
-            \draw[->] (container) -- (engine);
-            \draw[->] (engine) -- (os);
-            
+        \begin{tikzpicture}[node distance=0.12cm]
+            \node[camada=CorLaranja, minimum width=2.6cm] (app1) {Aplicação A};
+            \node[camada=CorLaranja, minimum width=2.6cm, right=0.5cm of app1] (app2) {Aplicação B};
+            \node[camada=CorAzul, minimum width=2.6cm, below=of app1, font=\scriptsize] (c1) {bibliotecas + runtime};
+            \node[camada=CorAzul, minimum width=2.6cm, below=of app2, font=\scriptsize] (c2) {bibliotecas + runtime};
+            \node[camada=CorVerde, minimum width=5.9cm, below=0.2cm of $(c1.south)!0.5!(c2.south)$, anchor=north] (engine) {Docker Engine};
+            \node[camada=CorCinza, minimum width=5.9cm, below=of engine] (os) {Sistema Operacional};
+            \draw[CorAzul!75!black, thick, dashed, rounded corners=4pt]
+                ([shift={(-3pt,3pt)}]app1.north west) rectangle ([shift={(3pt,-3pt)}]c1.south east);
+            \draw[CorAzul!75!black, thick, dashed, rounded corners=4pt]
+                ([shift={(-3pt,3pt)}]app2.north west) rectangle ([shift={(3pt,-3pt)}]c2.south east);
+            \node[rotulo, left=0.15cm of $(app1.west)!0.5!(c1.west)$] {container};
+            \node[rotulo, right=0.15cm of $(app2.east)!0.5!(c2.east)$] {container};
         \end{tikzpicture}
         
     \end{center}
@@ -177,27 +173,19 @@ docker run meu_app
     
     \begin{center}
         
-        \begin{tikzpicture}[
-            node distance=1cm,
-            box/.style={draw, rectangle, minimum width=3cm, minimum height=0.8cm}
-            ]
-            
-            % títulos
-            \node (title1) {\textbf{Máquina Virtual}};
-            \node[right of=title1, xshift=3cm] (title2) {\textbf{Docker}};
-            
-            % coluna VM
-            \node[box, below of=title1] (vmapp) {Aplicação};
-            \node[box, below of=vmapp] (vmos) {SO convidado};
-            \node[box, below of=vmos] (hyper) {Hypervisor};
-            \node[box, below of=hyper] (host) {SO Hospedeiro};
-            
-            % coluna Docker
-            \node[box, below of=title2] (dapp) {Aplicação};
-            \node[box, below of=dapp] (dlib) {Bibliotecas};
-            \node[box, below of=dlib] (engine) {Docker Engine};
-            \node[box, below of=engine] (host2) {SO Hospedeiro};
-            
+        \begin{tikzpicture}[node distance=0.12cm, camada/.append style={minimum width=3.4cm}]
+            \node[font=\bfseries] (t1) {Máquina Virtual};
+            \node[camada=CorLaranja, below=0.2cm of t1] (vapp) {Aplicação};
+            \node[camada=CorVermelho, below=of vapp, minimum height=1.0cm] (vos) {SO convidado\\{\scriptsize (completo, pesado)}};
+            \node[camada=CorRoxo, below=of vos] (hyp) {Hypervisor};
+            \node[camada=CorCinza, below=of hyp] (h1) {SO Hospedeiro};
+
+            \node[font=\bfseries, right=2.2cm of t1] (t2) {Docker};
+            \node[camada=CorLaranja, below=0.2cm of t2] (dapp) {Aplicação};
+            \node[camada=CorAzul, below=of dapp] (lib) {Bibliotecas};
+            \node[camada=CorVerde, below=of lib] (eng) {Docker Engine};
+            \node[camada=CorCinza, below=of eng] (h2) {SO Hospedeiro};
+            \node[rotulo, below=0.05cm of h2, text=CorVerde!60!black] {usa o kernel do host};
         \end{tikzpicture}
         
     \end{center}
@@ -230,29 +218,13 @@ docker run meu_app
     
     \begin{center}
         
-        \begin{tikzpicture}[node distance=0.1cm]
-            
-            \node[draw, rectangle, minimum width=3.2cm] (container) {Container};
-            
-            \node[
-                draw,
-                cylinder,
-                shape border rotate=90,
-                minimum height=0.2cm,
-                minimum width=2cm,
-                below=of container
-            ] (volume) {Volume};
-            
-            \node[
-                draw,
-                rectangle,
-                minimum width=1.2cm,
-                below=of volume
-            ] (host) {Disco do Host};
-            
-            \draw[->] (container) -- (volume);
-            \draw[->] (volume) -- (host);
-            
+        \begin{tikzpicture}[node distance=1.3cm]
+            \node[caixa=CorAzul, minimum width=2.4cm, minimum height=1cm] (container) {\textbf{Container}\\{\scriptsize efêmero}};
+            \node[cylinder, shape border rotate=90, aspect=0.25, draw=CorVerde!75!black, fill=CorVerde!20, thick,
+                minimum width=1.8cm, minimum height=1.2cm, font=\small, right=of container] (volume) {\textbf{Volume}};
+            \node[caixa=CorCinza, minimum width=2.4cm, minimum height=1cm, right=of volume] (host) {\textbf{Disco}\\do Host};
+            \draw[seta=CorAzul] (container) -- node[rotulo, above]{\texttt{-v}} (volume);
+            \draw[seta=CorVerde] (volume) -- node[rotulo, above]{grava em} (host);
         \end{tikzpicture}
         
     \end{center}
