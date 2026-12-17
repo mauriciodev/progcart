@@ -34,6 +34,50 @@
 \usepackage{tikz}
 %\usecolortheme{default}
 
+% ---------------------------------------------------------------------
+% Estilo comum dos diagramas TikZ
+% Uso: \node[caixa=CorAzul] {...};  \draw[seta=CorLaranja] (a) -- (b);
+% ---------------------------------------------------------------------
+\usetikzlibrary{positioning,arrows.meta,shadows,calc,shapes.geometric,shapes.multipart,decorations.pathreplacing}
+\definecolor{CorAzul}{RGB}{70,140,200}
+\definecolor{CorLaranja}{RGB}{230,140,50}
+\definecolor{CorVerde}{RGB}{70,160,100}
+\definecolor{CorVermelho}{RGB}{205,70,70}
+\definecolor{CorRoxo}{RGB}{130,90,180}
+\definecolor{CorCinza}{RGB}{120,125,135}
+\definecolor{CorAmarelo}{RGB}{245,215,90}
+\colorlet{CorCliente}{CorAzul}
+\colorlet{CorServidor}{CorLaranja}
+\colorlet{CorBanco}{CorVerde}
+\tikzset{
+    % caixa com cantos arredondados, cor de borda e fundo claro
+    caixa/.style={draw=#1!75!black, fill=#1!15, thick, rounded corners=5pt,
+        minimum width=3.2cm, minimum height=1.3cm, align=center, font=\small,
+        drop shadow={opacity=0.2, shadow xshift=1.5pt, shadow yshift=-1.5pt}},
+    caixa/.default=CorCinza,
+    % camada de uma pilha (sem sombra, para empilhar)
+    camada/.style={draw=#1!75!black, fill=#1!20, thick, rounded corners=3pt,
+        minimum width=4.6cm, minimum height=0.6cm, align=center, font=\small},
+    camada/.default=CorCinza,
+    seta/.style={-{Stealth[length=7pt]}, line width=1.2pt, draw=#1!80!black},
+    seta/.default=CorCinza,
+    rotulo/.style={font=\scriptsize, text=black!80, align=center, inner sep=3pt},
+    nota/.style={font=\footnotesize\itshape, text=black!60, align=center},
+    % geometrias (polígonos) em figuras de geoprocessamento
+    geo/.style={draw=#1!75!black, fill=#1!25, thick, line join=round},
+    geo/.default=CorAzul,
+    ponto/.style={circle, fill=#1!85!black, draw=white, line width=0.8pt,
+        inner sep=0pt, minimum size=7pt},
+    ponto/.default=CorVermelho,
+    % neurônio / nó de grafo
+    neuronio/.style={circle, draw=#1!75!black, fill=#1!18, thick,
+        minimum size=0.8cm, inner sep=1pt, font=\small},
+    neuronio/.default=CorAzul,
+}
+% número de passo em um círculo escuro: \passo{1}
+\newcommand{\passo}[1]{\tikz[baseline=(n.base)]\node[circle, fill=black!70,
+    text=white, font=\tiny\bfseries, inner sep=1pt, minimum size=9pt](n){#1};}
+
 
 
 \author{Maurício C. M. de Paulo - D.Sc.}

@@ -95,6 +95,13 @@
     
 \end{frame}
 
+% estilos do quadro Kanban
+\tikzset{
+    kanbancoluna/.style={draw=#1!75!black, fill=#1!8, thick, rounded corners=5pt, minimum width=2.9cm, minimum height=3.1cm},
+    kanbantitulo/.style={fill=#1!30, draw=#1!75!black, thick, rounded corners=5pt, minimum width=2.9cm, minimum height=0.55cm, font=\small\bfseries},
+    kanbancartao/.style={fill=CorAmarelo!60, draw=CorAmarelo!60!black, minimum width=2.2cm, minimum height=0.55cm, font=\small,
+        drop shadow={opacity=0.25, shadow xshift=1pt, shadow yshift=-1pt}},
+}
 \begin{frame}{Kanban — Organização do trabalho}
     
     Kanban é um método visual para acompanhar tarefas.
@@ -103,20 +110,16 @@
     
     \begin{center}
         \begin{tikzpicture}
-            
-            \draw (0,0) rectangle (9,3);
-            
-            \draw (3,0) -- (3,3);
-            \draw (6,0) -- (6,3);
-            
-            \node at (1.5,2.7) {\textbf{A Fazer}};
-            \node at (4.5,2.7) {\textbf{Fazendo}};
-            \node at (7.5,2.7) {\textbf{Feito}};
-            
-            \node at (1.5,1.5) {Task 1};
-            \node at (4.5,1.5) {Task 2};
-            \node at (7.5,1.5) {Task 3};
-            
+            \foreach \x/\c/\t in {0/CorCinza/A Fazer, 3.2/CorLaranja/Fazendo, 6.4/CorVerde/Feito} {
+                \node[kanbancoluna=\c, anchor=north] at (\x,0) {};
+                \node[kanbantitulo=\c, anchor=north] at (\x,0) {\t};
+            }
+            \node[kanbancartao] (t1) at (0,-1.1) {Task 1};
+            \node[kanbancartao] (t4) at (0,-1.85) {Task 4};
+            \node[kanbancartao] (t2) at (3.2,-1.1) {Task 2};
+            \node[kanbancartao] (t3) at (6.4,-1.1) {Task 3};
+            \node[draw=CorAmarelo!60!black, dashed, thick, minimum width=2.2cm, minimum height=0.55cm] (t4n) at (3.2,-1.85) {};
+            \draw[seta=CorCinza, line width=0.9pt] (t4.east) -- node[rotulo, above]{move} (t4n.west);
         \end{tikzpicture}
     \end{center}
     

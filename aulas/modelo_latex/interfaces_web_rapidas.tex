@@ -1,7 +1,6 @@
 \documentclass{beamer}
 
 \usepackage{aula}
-\usetikzlibrary{positioning}
 \title{Interfaces web rápidas}
 \date{\today}
 
@@ -29,7 +28,7 @@
 \column{0.5\textwidth}
 \textbf{Interação:} 
 
-Cliente $\xrightarrow{\text{Requisição}}$ Servidor $\xrightarrow{\text{Resposta}}$ Cliente
+O cliente envia uma requisição e o servidor devolve uma resposta.
 
 \vspace{0.5cm}
 \textbf{Objetivo:} Entregar conteúdo dinâmico e funcional.
@@ -37,24 +36,11 @@ Cliente $\xrightarrow{\text{Requisição}}$ Servidor $\xrightarrow{\text{Respost
 
 \begin{figure}
 \centering
-\begin{tikzpicture}[
-every node/.style={
-    draw,
-    minimum width=3cm,
-    minimum height=1.2cm,
-    align=center
-}
-]
-
-\node (client) {Navegador\\(Cliente)};
-\node (server) [right=5cm of client] {Servidor Web};
-
-\draw[->, very thick]
-([yshift=6pt]client.east) -- node[above]{Requisição} ([yshift=6pt]server.west);
-
-\draw[->, very thick]
-([yshift=-6pt]server.west) -- node[below]{Resposta} ([yshift=-6pt]client.east);
-
+\begin{tikzpicture}
+\node[caixa=CorCliente] (client) {\textbf{Navegador}\\(Cliente)};
+\node[caixa=CorServidor, right=4.5cm of client] (server) {\textbf{Servidor Web}};
+\draw[seta=CorCliente] ([yshift=7pt]client.east) -- node[rotulo, above]{Requisição} ([yshift=7pt]server.west);
+\draw[seta=CorServidor] ([yshift=-7pt]server.west) -- node[rotulo, below]{Resposta} ([yshift=-7pt]client.east);
 \end{tikzpicture}
 \end{figure}
 
@@ -157,39 +143,14 @@ Requisição HTTP $\rightarrow$ processamento $\rightarrow$ consulta ao BD $\rig
 
 \begin{center}
 
-\begin{tikzpicture}[
-every node/.style={
-    draw,
-    minimum width=2.5cm,
-    minimum height=1.2cm,
-    align=center
-}
-]
-
-\node (browser) [fill=cyan!20] {Entrada do Usuário \\ Navegador};
-\node (server) [fill=orange!20, right=5cm of browser] {Backend \\ API};
-\node (db) [fill=green!20, below=3cm of server] {Banco de Dados};
-
-\draw[->, thick]
-([yshift=6pt]browser.east) --
-node[above]{Requisição HTTP}
-([yshift=6pt]server.west);
-
-\draw[->, thick]
-([yshift=-6pt]server.west) --
-node[below]{Resposta JSON}
-([yshift=-6pt]browser.east);
-
-\draw[->, thick]
-([xshift=-8pt]server.south) --
-node[left]{Consulta}
-([xshift=-8pt]db.north);
-
-\draw[->, thick]
-([xshift=8pt]db.north) --
-node[right]{Dados}
-([xshift=8pt]server.south);
-
+\begin{tikzpicture}
+\node[caixa=CorCliente] (browser) {\textbf{Navegador}\\Entrada do usuário};
+\node[caixa=CorServidor, right=4.2cm of browser] (server) {\textbf{Backend}\\API};
+\node[caixa=CorBanco, below=1.6cm of server] (db) {\textbf{Banco de Dados}};
+\draw[seta=CorCliente] ([yshift=7pt]browser.east) -- node[rotulo, above]{\passo{1} Requisição HTTP} ([yshift=7pt]server.west);
+\draw[seta=CorServidor] ([xshift=-10pt]server.south) -- node[rotulo, left]{\passo{2} Consulta} ([xshift=-10pt]db.north);
+\draw[seta=CorBanco] ([xshift=10pt]db.north) -- node[rotulo, right]{\passo{3} Dados} ([xshift=10pt]server.south);
+\draw[seta=CorServidor] ([yshift=-7pt]server.west) -- node[rotulo, below]{\passo{4} Resposta JSON} ([yshift=-7pt]browser.east);
 \end{tikzpicture}
 
 \end{center}
@@ -364,47 +325,13 @@ python -m http.server 8000
 
 \centering
 
-\usetikzlibrary{positioning}
-
-\begin{tikzpicture}[
-    node distance=5cm,
-    every node/.style={
-        draw,
-        rectangle,
-        rounded corners,
-        align=center,
-        minimum width=3.5cm,
-        minimum height=1.5cm
-    }
-]
-
-% Nodes
-\node (client) {Cliente \\ (Browser) \\ HTML/CSS/JS};
-\node (server) [right=5cm of client] {Servidor \\ Flask (Python)};
-
-% Notes
-\node (client_note) [below=1.5cm of client, draw=none] {
-Usuário interage \\ via navegador
-};
-
-\node (server_note) [below=1.5cm of server, draw=none] {
-Processa lógica \\ e retorna HTML
-};
-
-% Arrows (separadas verticalmente)
-
-% Request (linha superior)
-\draw[->, thick]
-([yshift=6pt]client.east) -- 
-node[above]{HTTP Request \\ (GET / POST)}
-([yshift=6pt]server.west);
-
-% Response (linha inferior)
-\draw[->, thick]
-([yshift=-6pt]server.west) -- 
-node[below]{HTTP Response \\ (HTML)}
-([yshift=-6pt]client.east);
-
+\begin{tikzpicture}
+\node[caixa=CorCliente, minimum height=1.6cm] (client) {\textbf{Cliente}\\(Navegador)\\{\scriptsize HTML/CSS/JS}};
+\node[caixa=CorServidor, minimum height=1.6cm, right=4.5cm of client] (server) {\textbf{Servidor}\\Flask (Python)};
+\node[nota, below=0.5cm of client] {Usuário interage\\via navegador};
+\node[nota, below=0.5cm of server] {Processa a lógica\\e retorna HTML};
+\draw[seta=CorCliente] ([yshift=8pt]client.east) -- node[rotulo, above]{HTTP Request\\(GET / POST)} ([yshift=8pt]server.west);
+\draw[seta=CorServidor] ([yshift=-8pt]server.west) -- node[rotulo, below]{HTTP Response\\(HTML)} ([yshift=-8pt]client.east);
 \end{tikzpicture}
 
 \end{frame}

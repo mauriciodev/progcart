@@ -44,38 +44,30 @@
     
     \begin{center}
         
-        \begin{tikzpicture}
-            
-            \draw (0,0) rectangle (8,3);
-            
-            % linhas horizontais
-            \draw (0,2.5) -- (8,2.5);
-            \draw (0,2) -- (8,2);
-            \draw (0,1.5) -- (8,1.5);
-            \draw (0,1) -- (8,1);
-            
-            % colunas
-            \draw (2,0) -- (2,3);
-            \draw (5,0) -- (5,3);
-            
-            % cabeçalhos
-            \node at (1,2.75) {\textbf{id}};
-            \node at (3.5,2.75) {\textbf{nome}};
-            \node at (6.5,2.75) {\textbf{população}};
-            
-            % linhas
-            \node at (1,2.25) {1};
-            \node at (3.5,2.25) {Curitiba};
-            \node at (6.5,2.25) {1774000};
-            
-            \node at (1,1.75) {2};
-            \node at (3.5,1.75) {Campinas};
-            \node at (6.5,1.75) {1214000};
-            
-            \node at (1,1.25) {3};
-            \node at (3.5,1.25) {Recife};
-            \node at (6.5,1.25) {1490000};
-            
+        \begin{tikzpicture}[x=1cm, y=0.6cm, font=\small]
+            % cabeçalho e linha em destaque
+            \fill[CorAzul!25] (0,0) rectangle (7.5,-1);
+            \fill[CorLaranja!20] (0,-2) rectangle (7.5,-3);
+            % grade
+            \foreach \y in {-2,-3} \draw[CorAzul!35] (0,\y) -- (7.5,\y);
+            \foreach \x in {1.5,4.5} \draw[CorAzul!35] (\x,0) -- (\x,-4);
+            \draw[CorAzul!75!black, thick] (0,-1) -- (7.5,-1);
+            \draw[CorAzul!75!black, thick] (0,0) rectangle (7.5,-4);
+            \draw[CorLaranja!80!black, thick] (0,-2) rectangle (7.5,-3);
+            % conteúdo
+            \node at (0.75,-0.5) {\textbf{id}};
+            \node at (3,-0.5) {\textbf{nome}};
+            \node at (6,-0.5) {\textbf{população}};
+            \foreach \i/\n/\p [count=\k] in {1/Curitiba/1774000, 2/Campinas/1214000, 3/Recife/1490000} {
+                \node at (0.75,-\k-0.5) {\i};
+                \node at (3,-\k-0.5) {\n};
+                \node at (6,-\k-0.5) {\p};
+            }
+            % anotações
+            \draw[seta=CorLaranja, line width=0.8pt] (8.4,-2.5) node[rotulo, right]{registro\\(linha)} -- (7.6,-2.5);
+            \draw[seta=CorAzul, line width=0.8pt] (8.4,-0.5) node[rotulo, right]{atributos\\(colunas)} -- (7.6,-0.5);
+            \draw[decorate, decoration={brace, mirror, amplitude=4pt}, thick, CorCinza] (0.1,-4.15) -- (1.4,-4.15)
+                node[midway, below=3pt, rotulo]{chave primária};
         \end{tikzpicture}
         
     \end{center}
@@ -735,32 +727,15 @@ ON c.estado_id = e.id;
     
     \begin{center}
         
-        \begin{tikzpicture}[node distance=4cm]
-            
-            \node[draw, rectangle, minimum width=3cm, minimum height=1.5cm] (estados)
-            {
-                \begin{tabular}{c}
-                    \textbf{estados}\\
-                    id (PK)\\
-                    nome
-                \end{tabular}
-            };
-            
-            \node[draw, rectangle, minimum width=3cm, minimum height=1.8cm, right of=estados]
-            (cidades)
-            {
-                \begin{tabular}{c}
-                    \textbf{cidades}\\
-                    id (PK)\\
-                    nome\\
-                    estado\_id (FK)
-                \end{tabular}
-            };
-            
-            \draw[->, thick] (cidades) -- (estados);
-            
-            \node at (2,-1.5) {cidade pertence a um estado};
-            
+        \begin{tikzpicture}[
+            entidade/.style={rectangle split, rectangle split parts=2, draw=#1!75!black, thick,
+                rectangle split part fill={#1!30, white}, font=\small, minimum width=3cm,
+                align=center, drop shadow={opacity=0.2, shadow xshift=1.5pt, shadow yshift=-1.5pt}}]
+            \node[entidade=CorAzul] (estados) {\textbf{estados}\nodepart{two}\underline{id} (PK)\\nome};
+            \node[entidade=CorVerde, right=3.2cm of estados] (cidades) {\textbf{cidades}\nodepart{two}\underline{id} (PK)\\nome\\estado\_id (FK)};
+            \draw[seta=CorCinza] (cidades.west) -- node[rotulo, above]{\texttt{estado\_id} $\rightarrow$ \texttt{id}}
+                node[rotulo, below, pos=0.12]{N} node[rotulo, below, pos=0.88]{1} (estados.east);
+            \node[nota, below=0.35cm of $(estados.south)!0.5!(cidades.south)$] {cada cidade pertence a um estado};
         \end{tikzpicture}
         
     \end{center}
@@ -802,23 +777,20 @@ ORDER BY populacao DESC;
             \begin{center}
                 
                 \begin{tikzpicture}[
-                    node distance=1.0cm,
-                    block/.style={rectangle, draw, rounded corners, minimum width=1cm, minimum height=0.8cm}
-                    ]
-                    
-                    \node[block] (from) {FROM};
-                    \node[block, below of=from] (where) {WHERE};
-                    \node[block, below of=where] (group) {GROUP BY};
-                    \node[block, below of=group] (having) {HAVING};
-                    \node[block, below of=having] (select) {SELECT};
-                    \node[block, below of=select] (order) {ORDER BY};
-                    
-                    \draw[->] (from) -- (where);
-                    \draw[->] (where) -- (group);
-                    \draw[->] (group) -- (having);
-                    \draw[->] (having) -- (select);
-                    \draw[->] (select) -- (order);
-                    
+                    node distance=0.28cm,
+                    etapa/.style={caixa=#1, minimum width=2.3cm, minimum height=0.55cm, font=\small\ttfamily},
+                    etapa/.default=CorAzul]
+                    \node[etapa] (from) {FROM};
+                    \node[etapa, below=of from] (where) {WHERE};
+                    \node[etapa, below=of where] (group) {GROUP BY};
+                    \node[etapa, below=of group] (having) {HAVING};
+                    \node[etapa=CorLaranja, below=of having] (select) {SELECT};
+                    \node[etapa, below=of select] (order) {ORDER BY};
+                    \foreach \a/\b in {from/where, where/group, group/having, having/select, select/order}
+                        \draw[seta=CorAzul, line width=0.9pt] (\a) -- (\b);
+                    \foreach \n [count=\k] in {from, where, group, having, select, order}
+                        \node[left=0.15cm of \n] {\passo{\k}};
+                    \node[rotulo, right=0.15cm of select, text=CorLaranja!70!black] {escrito\\primeiro!};
                 \end{tikzpicture}
                 
             \end{center}
@@ -894,33 +866,42 @@ ORDER BY populacao DESC;
     
 \end{frame}
 
+% nó da árvore R-tree
+\tikzset{rtreeno/.style={caixa=#1, minimum width=1cm, minimum height=0.6cm, font=\scriptsize}}
 \begin{frame}{Índices espaciais: Estrutura de um R-tree}
     
     \centering
     
-    \begin{tikzpicture}[scale=0.9]
-        
-        % Espaço de dados
-        \draw[thick] (0,0) rectangle (6,6);
-        
-        % Objetos
-        \fill (1,1) circle (2pt);
-        \fill (1.5,1.2) circle (2pt);
-        \fill (4.5,1.5) circle (2pt);
-        \fill (4.8,1.8) circle (2pt);
-        \fill (2,4.5) circle (2pt);
-        \fill (2.3,4.7) circle (2pt);
-        
-        % Bounding boxes
-        \draw[red, thick] (0.7,0.8) rectangle (2.2,1.6);
-        \draw[blue, thick] (4.2,1.2) rectangle (5.3,2.2);
-        \draw[green!70!black, thick] (1.7,4.2) rectangle (2.8,5.2);
-        
-        % Nó superior
-        \draw[dashed, thick] (0.4,0.6) rectangle (5.5,5.5);
-        
-        \node at (3,-0.7) {Objetos agrupados em \textbf{Minimum Bounding Rectangles (MBR)}};
-        
+    \begin{tikzpicture}[scale=0.55]
+        % espaço de dados e nó raiz
+        \draw[thick, CorCinza] (0,0) rectangle (6,6);
+        \draw[dashed, thick, CorCinza!80!black] (0.4,0.6) rectangle (5.5,5.5);
+        \node[rotulo, anchor=north west] at (0.4,5.5) {R};
+        % MBRs
+        \draw[geo=CorVermelho] (0.7,0.8) rectangle (2.2,1.6);
+        \draw[geo=CorAzul] (4.2,1.2) rectangle (5.3,2.2);
+        \draw[geo=CorVerde] (1.7,4.2) rectangle (2.8,5.2);
+        \node[rotulo, above left] at (2.3,1.5) {R1};
+        \node[rotulo, above] at (4.75,2.2) {R2};
+        \node[rotulo, right] at (2.8,4.7) {R3};
+        % objetos
+        \foreach \p in {(1,1),(1.5,1.2),(4.5,1.5),(4.8,1.8),(2,4.5),(2.3,4.7)}
+            \fill[black!75] \p circle (3pt);
+        % árvore ao lado
+        \begin{scope}[xshift=8.5cm, yshift=1cm]
+            \node[rtreeno=CorCinza] (r) at (3,4) {R};
+            \node[rtreeno=CorVermelho] (r1) at (0.6,1.8) {R1};
+            \node[rtreeno=CorAzul] (r2) at (3,1.8) {R2};
+            \node[rtreeno=CorVerde] (r3) at (5.4,1.8) {R3};
+            \foreach \c in {r1,r2,r3} \draw[CorCinza, thick] (r) -- (\c);
+            \foreach \c/\x in {r1/0.6, r2/3, r3/5.4} {
+                \fill[black!75] (\x-0.35,0) circle (3pt);
+                \fill[black!75] (\x+0.35,0) circle (3pt);
+                \draw[CorCinza] (\c) -- (\x-0.35,0); \draw[CorCinza] (\c) -- (\x+0.35,0);
+            }
+            \node[rotulo] at (3,-1) {objetos (folhas)};
+        \end{scope}
+            \node[font=\small] at (7.2,-1.1) {Objetos agrupados em \textbf{Minimum Bounding Rectangles (MBR)}};
     \end{tikzpicture}
     
     \vspace{0.3cm}
