@@ -19,7 +19,7 @@
 \section{Conceitos básicos de LLM}
 % =========================================================
 
-\begin{frame}{O que é um LLM?}
+\begin{frame}{LLM: o que é?}
     \textbf{LLM} (\textit{Large Language Model}): rede neural treinada para
     \textbf{prever o próximo pedaço de texto}.
 
@@ -40,7 +40,7 @@
     Não há um banco de fatos: o modelo \textbf{gera} texto plausível.
 \end{frame}
 
-\begin{frame}{Tokens}
+\begin{frame}{LLM: tokens}
     O modelo não lê letras nem palavras, lê \textbf{tokens}.
 
     \espaco
@@ -63,7 +63,7 @@
     \end{itemize}
 \end{frame}
 
-\begin{frame}{Janela de contexto}
+\begin{frame}{LLM: janela de contexto}
     \textbf{Janela de contexto}: tudo o que o modelo enxerga em uma chamada.
 
     \espaco
@@ -83,7 +83,7 @@
     Contextos muito cheios também pioram a qualidade das respostas.
 \end{frame}
 
-\begin{frame}{Como uma conversa é montada}
+\begin{frame}{LLM: como uma conversa é montada}
     \begin{columns}[T]
         \column{0.5\textwidth}
         Cada chamada envia \textbf{tudo de novo}:
@@ -114,7 +114,7 @@
     \end{columns}
 \end{frame}
 
-\begin{frame}{Limitações}
+\begin{frame}{LLM: limitações}
     \begin{itemize}
         \item \textbf{Alucinação}: inventa funções, parâmetros ou bibliotecas
               com total confiança
@@ -132,7 +132,7 @@
     \end{block}
 \end{frame}
 
-\begin{frame}{Modelos e provedores}
+\begin{frame}{LLM: modelos e provedores}
     \begin{columns}[T]
         \column{0.48\textwidth}
         \textbf{Modelos fechados (nuvem)}
@@ -168,10 +168,10 @@
 \end{frame}
 
 % =========================================================
-\section{Do chat ao agente}
+\section{Formas de uso no código}
 % =========================================================
 
-\begin{frame}{Três formas de usar um LLM no código}
+\begin{frame}{Formas de uso: chat, autocompletar e agente}
     \begin{columns}[T]
         \column{0.32\textwidth}
         \textbf{Chat}
@@ -208,7 +208,7 @@
     \end{exemplo}
 \end{frame}
 
-\begin{frame}{Autocompletar de código: o que acontece no editor}
+\begin{frame}{Formas de uso: autocompletar no editor}
     \centering
     \begin{tikzpicture}[
         cod/.style={anchor=west, font=\ttfamily\scriptsize, inner sep=1pt},
@@ -246,20 +246,18 @@
 
     \espaco
     \raggedright
-    O texto em \textcolor{gray}{\textit{cinza}} é só uma sugestão:
-    \texttt{Tab} aceita, \texttt{Esc} descarta, continuar digitando ignora.
+    A cada pausa na digitação, o editor envia o \textbf{prefixo} e o
+    \textbf{sufixo} do cursor e o modelo preenche o meio
+    (\textit{fill-in-the-middle}). O texto em \textcolor{gray}{\textit{cinza}}
+    (\textit{ghost text}) é só uma sugestão: \texttt{Tab} aceita,
+    \texttt{Esc} descarta, continuar digitando ignora.
 \end{frame}
 
-\begin{frame}{Autocompletar de código}
+\begin{frame}{Formas de uso: características do autocompletar}
     O assistente mais antigo e ainda o mais usado no dia a dia.
 
     \espaco
     \begin{itemize}
-        \item A cada pausa na digitação, o editor envia ao modelo o trecho
-              \textbf{antes} e \textbf{depois} do cursor
-              (\textit{fill-in-the-middle})
-        \item A sugestão aparece como texto cinza (\textit{ghost text}):
-              \texttt{Tab} aceita, \texttt{Esc} descarta
         \item Modelos \textbf{pequenos e rápidos}: a resposta precisa chegar
               em fração de segundo
         \item \textit{Next edit suggestions}: prevê a \textbf{próxima edição}
@@ -274,10 +272,14 @@
     \end{block}
 \end{frame}
 
-\begin{frame}{Agentes de código}
+% =========================================================
+\section{Agentes de código}
+% =========================================================
+
+\begin{frame}{Agentes: o que é um agente de código}
 	Um \textbf{agente de código} é um agente cujas ferramentas operam
 	sobre um projeto de software:
-	
+
 	\espaco
 	\begin{itemize}
 		\item \textbf{Ler} arquivos e buscar no código
@@ -285,7 +287,7 @@
 		\item \textbf{Executar} comandos no terminal (testes, linters, git)
 		\item \textbf{Buscar} na web e em documentação
 	\end{itemize}
-	
+
 	\espaco
 	\begin{block}{O que muda}
 		O agente consegue \textbf{verificar o próprio trabalho}:
@@ -293,8 +295,27 @@
 	\end{block}
 \end{frame}
 
+\begin{frame}{Agentes: uso de ferramentas (\textit{tool use})}
+	O modelo \textbf{não executa nada sozinho}. Ele apenas \textbf{pede}.
 
-\begin{frame}{Agentes de código: ciclo de trabalho}
+	\espaco
+	\begin{enumerate}
+		\item O programa informa ao modelo quais ferramentas existem
+		(nome, descrição, parâmetros)
+		\item O modelo responde com um pedido:
+		\texttt{executar("pytest")}
+		\item O \textbf{programa} executa e devolve a saída ao modelo
+		\item O modelo lê o resultado e decide o próximo passo
+	\end{enumerate}
+
+	\espaco
+	\begin{block}{Ponto chave}
+		Quem tem o controle é o programa (o \textit{harness}): ele pode
+		pedir sua \textbf{permissão} antes de executar.
+	\end{block}
+\end{frame}
+
+\begin{frame}{Agentes: ciclo de trabalho}
     \centering
     \begin{tikzpicture}[
         node distance=1.2cm and 1.3cm,
@@ -321,32 +342,30 @@
     Cada volta acrescenta texto ao contexto.
 \end{frame}
 
+\begin{frame}{Agentes: permissões}
+    Um agente executa comandos \textbf{na sua máquina}, com o seu usuário.
 
-\begin{frame}{Agentes de código: Uso de ferramentas (\textit{tool use})}
-	O modelo \textbf{não executa nada sozinho}. Ele apenas \textbf{pede}.
-	
-	\espaco
-	\begin{enumerate}
-		\item O programa informa ao modelo quais ferramentas existem
-		(nome, descrição, parâmetros)
-		\item O modelo responde com um pedido:
-		\texttt{executar("pytest")}
-		\item O \textbf{programa} executa e devolve a saída ao modelo
-		\item O modelo lê o resultado e decide o próximo passo
-	\end{enumerate}
-	
-	\espaco
-	\begin{block}{Ponto chave}
-		Quem tem o controle é o programa (o \textit{harness}): ele pode
-		pedir sua \textbf{permissão} antes de executar.
-	\end{block}
+    \espaco
+    \begin{itemize}
+        \item Por padrão, comandos de terminal pedem \textbf{aprovação}
+        \item É possível liberar comandos seguros (ex.: \texttt{pytest},
+              \texttt{git status})
+        \item Edições de arquivo podem ser revisadas antes de aceitas
+    \end{itemize}
+
+    \espaco
+    \begin{alertblock}{Cuidado}
+        Leia o comando antes de aprovar. Desconfie de \texttt{rm -rf},
+        \texttt{git push --force}, \texttt{curl \ldots{} | sh} e de qualquer
+        comando que você não entende.
+    \end{alertblock}
 \end{frame}
 
 % =========================================================
-\section{Ferramentas de desenvolvimentos com IA}
+\section{Ferramentas de desenvolvimento com IA}
 % =========================================================
 
-\begin{frame}{Panorama de agentes de código}
+\begin{frame}{Ferramentas: panorama de agentes de código}
     \begin{columns}[T]
         \column{0.48\textwidth}
         \textbf{Na IDE}
@@ -381,7 +400,7 @@
     \end{columns}
 \end{frame}
 
-\begin{frame}{GitHub Copilot: acesso gratuito}
+\begin{frame}{Ferramentas: GitHub Copilot gratuito}
     \begin{itemize}
         \item \textbf{Copilot Free}: qualquer conta do GitHub, sem cartão
             \begin{itemize}
@@ -408,7 +427,7 @@
     \url{https://github.com/features/copilot/plans}.}
 \end{frame}
 
-\begin{frame}{Modos do Copilot Chat}
+\begin{frame}{Ferramentas: modos do Copilot Chat}
     \begin{itemize}
         \item \textbf{Ask}: perguntas sobre o código, sem alterar arquivos
         \item \textbf{Plan}: investiga o projeto e propõe um plano antes de mexer
@@ -432,7 +451,7 @@
     \end{alertblock}
 \end{frame}
 
-\begin{frame}{Demonstração}
+\begin{frame}{Ferramentas: demonstração}
     \begin{block}{Ao vivo}
         Projeto pequeno em Python, com testes. Pedido ao agente:
 
@@ -452,10 +471,10 @@
 \end{frame}
 
 % =========================================================
-\section{Contexto e configuração}
+\section{Configuração do projeto}
 % =========================================================
 
-\begin{frame}{Arquivos de instruções}
+\begin{frame}{Configuração: arquivos de instruções}
     O agente começa cada sessão \textbf{sem saber nada} do projeto.
     Arquivos de instruções são lidos automaticamente e entram no contexto.
 
@@ -477,7 +496,7 @@
     \end{itemize}
 \end{frame}
 
-\begin{frame}[fragile]{Exemplo de \texttt{AGENTS.md}}
+\begin{frame}[fragile]{Configuração: exemplo de \texttt{AGENTS.md}}
     \begin{minted}{markdown}
 # Projeto: ferramentas de cartografia
 
@@ -500,7 +519,7 @@
     {\footnotesize Mantenha curto: tudo aqui consome contexto em \textbf{toda} sessão.}
 \end{frame}
 
-\begin{frame}[fragile]{Regras para o agente não se precipitar}
+\begin{frame}[fragile]{Configuração: regras para o agente não se precipitar}
     \footnotesize
     Escreva uma vez no arquivo de instruções em vez de repetir em todo pedido:
 
@@ -524,258 +543,11 @@
     \end{itemize}
 \end{frame}
 
-\begin{frame}{Gerenciamento de contexto}
-    \begin{itemize}
-        \item Cada arquivo lido e cada saída de comando \textbf{ocupa contexto}
-        \item Conversas longas ficam lentas, caras e confusas
-        \item Quando o contexto enche, a ferramenta \textbf{resume} a conversa
-              (e detalhes se perdem)
-    \end{itemize}
-
-    \espaco
-    \textbf{Boas práticas}
-    \begin{itemize}
-        \item \textbf{Uma tarefa por conversa}: comece um chat novo ao mudar de assunto
-        \item Indique os arquivos relevantes em vez de deixar o agente procurar
-        \item Evite colar logs enormes: recorte a parte que importa
-        \item Registre decisões importantes em arquivos, não só no chat
-    \end{itemize}
-\end{frame}
-
-\begin{frame}{Permissões}
-    Um agente executa comandos \textbf{na sua máquina}, com o seu usuário.
-
-    \espaco
-    \begin{itemize}
-        \item Por padrão, comandos de terminal pedem \textbf{aprovação}
-        \item É possível liberar comandos seguros (ex.: \texttt{pytest},
-              \texttt{git status})
-        \item Edições de arquivo podem ser revisadas antes de aceitas
-    \end{itemize}
-
-    \espaco
-    \begin{alertblock}{Cuidado}
-        Leia o comando antes de aprovar. Desconfie de \texttt{rm -rf},
-        \texttt{git push --force}, \texttt{curl \ldots{} | sh} e de qualquer
-        comando que você não entende.
-    \end{alertblock}
-\end{frame}
-
 % =========================================================
-\section{Fluxo de trabalho com git}
+\section{Extensões: skills e MCP}
 % =========================================================
 
-\begin{frame}{Ciclo de trabalho}
-	\centering
-	\begin{tikzpicture}[
-		node distance=0.5cm,
-		etapa/.style={draw, rounded corners, fill=PastelGreen!60,
-			minimum width=2cm, minimum height=0.8cm, align=center,
-			font=\footnotesize},
-		seta/.style={-{Stealth[length=2.5mm]}, thick}]
-		\node[etapa] (b) {Criar\\branch};
-		\node[etapa, right=of b] (t) {Pedir\\tarefa};
-		\node[etapa, right=of t] (d) {Revisar\\diff};
-		\node[etapa, right=of d] (x) {Rodar\\testes};
-		\node[etapa, right=of x] (c) {Commit\\e PR};
-		\draw[seta] (b) -- (t);
-		\draw[seta] (t) -- (d);
-		\draw[seta] (d) -- (x);
-		\draw[seta] (x) -- (c);
-		\draw[seta] (x.south) -- ++(0,-0.5) -| node[pos=0.25, below, font=\footnotesize] {falhou ou não gostou} (t.south);
-	\end{tikzpicture}
-	
-	\espaco\espaco
-	\raggedright
-	\begin{itemize}
-		\item O \textbf{git é a sua rede de segurança}: tudo pode ser desfeito
-		\item Faça commits pequenos e frequentes
-		\item Nunca trabalhe direto na \texttt{main}
-	\end{itemize}
-\end{frame}
-
-\begin{frame}{Quando o pedido é vago, o agente inventa}
-	\footnotesize
-	\textbf{Pedido:} \textit{``Vamos criar um pequeno jogo de rpg em python com
-		a biblioteca arcade. Utilize uv para gerenciar o ambiente. Crie a
-		documentação para trabalhar com agentes.''}
-	
-	\vspace{0.1cm}
-	\centering
-	\includegraphics[width=0.95\textwidth, trim=0 134 0 244, clip]
-	{agentes_desenvolvimento_figs/bad_agent.png}
-	
-	\raggedright
-	\begin{columns}[T]
-		\column{0.48\textwidth}
-		\begin{itemize}
-			\item Nome, regras e interface: \textbf{inventados}
-			(10 arquivos, +449 linhas)
-			\item As docs registram as invenções como \textbf{decisões
-				do projeto}
-			\item ``5 testes passaram'': testam o que o \textbf{agente}
-			decidiu, não o que você queria
-		\end{itemize}
-		
-		\column{0.50\textwidth}
-		\begin{block}{Pedido melhor}
-			\footnotesize
-			``Quero criar um pequeno RPG em Python com arcade, usando uv.
-			\textbf{Antes de escrever código}, faça perguntas sobre o que não
-			está definido (nome, mecânicas, escopo). Depois proponha um plano
-			em \texttt{docs/PLANO.md}. \textbf{Não implemente até eu aprovar.}''
-		\end{block}
-	\end{columns}
-\end{frame}
-
-\begin{frame}{Explorar, planejar, implementar}
-	Para tarefas maiores, não peça o código de imediato.
-	
-	\espaco
-	\begin{enumerate}
-		\item \textbf{Explorar}: ``Leia o módulo de importação e explique como
-		os dados são validados. Não altere nada.''
-		\item \textbf{Planejar}: ``Proponha um plano para suportar GeoPackage.''
-		(modo \textbf{Plan})
-		\item \textbf{Revisar o plano}: corrija o rumo antes de gastar tempo
-		\item \textbf{Implementar}: ``Execute o plano. Rode os testes ao final.''
-	\end{enumerate}
-	
-	\espaco
-	\begin{block}{Por quê?}
-		Corrigir um plano é barato. Corrigir 300 linhas de código na direção
-		errada é caro.
-	\end{block}
-\end{frame}
-
-\begin{frame}{Documentação para acompanhar o projeto}
-	O chat se perde; \textbf{arquivos no repositório} ficam.
-	
-	\espaco
-	\begin{columns}[T]
-		\column{0.42\textwidth}
-		\begin{itemize}
-			\item \texttt{README.md}: objetivo, como instalar e rodar
-			\item \texttt{docs/PLANO.md}: lista de etapas, marcadas ao concluir
-			\item \texttt{docs/DECISOES.md}: o que foi decidido e por quê
-		\end{itemize}
-		
-		\column{0.55\textwidth}
-		\begin{exemplo}
-			\footnotesize
-			``Leia o projeto e crie \texttt{README.md},
-			\texttt{docs/PLANO.md} e \texttt{docs/DECISOES.md}.
-			Em \texttt{AGENTS.md}, acrescente: \textit{leia o PLANO no início
-				de cada tarefa e, ao terminar, marque o que foi feito e registre
-				as decisões}. Não altere o código.''
-		\end{exemplo}
-	\end{columns}
-	
-	\espaco
-	\begin{block}{No dia a dia}
-		Uma conversa nova começa com ``Leia \texttt{docs/PLANO.md} e siga para
-		a próxima etapa.'' Revise e faça commit desses arquivos junto com o código.
-	\end{block}
-\end{frame}
-
-\begin{frame}[fragile]{Pedido modelo: iniciar a documentação}
-	\begin{minted}{text}
-		Vamos iniciar a documentação deste projeto: [descreva em 2 ou 3 frases].
-		Não escreva código.
-		
-		1. Faça no máximo 5 perguntas, só sobre o que muda o plano: objetivo,
-		quem vai usar, o que é "pronto" na primeira versão. Sugira uma
-		resposta para cada uma.
-		2. Tecnologias e detalhes técnicos: proponha você, com justificativa curta.
-		3. Crie apenas: README.md, AGENTS.md (curto: comandos, convenções,
-		regras), docs/PLANO.md (etapas a marcar) e docs/DECISOES.md
-		(decisão, motivo, decidido ou proposto).
-		4. O que eu não definir, marque como A DEFINIR. Não invente.
-		5. No AGENTS.md, inclua a regra: ler o PLANO no início de cada tarefa
-		e atualizá-lo ao terminar.
-		6. Rode os comandos que documentar para confirmar que funcionam.
-	\end{minted}
-	
-	\vspace{0.15cm}
-	\footnotesize
-	Revise a documentação, faça o commit e só então peça:
-	``Leia \texttt{docs/PLANO.md} e implemente a primeira etapa.''
-\end{frame}
-
-\begin{frame}{Testes como verificação}
-	O agente precisa de uma forma \textbf{objetiva} de saber se acertou.
-	
-	\espaco
-	\begin{itemize}
-		\item Testes automatizados (\texttt{pytest})
-		\item Um script que roda e produz uma saída esperada
-		\item Linters e verificação de tipos
-	\end{itemize}
-	
-	\espaco
-	\begin{exemplo}
-		``Escreva primeiro um teste que falha para a conversão de graus
-		decimais para GMS. Depois implemente até o teste passar.''
-	\end{exemplo}
-	
-	\espaco
-	\begin{alertblock}{Atenção}
-		Confira se o agente não ``resolveu'' alterando o teste para passar.
-	\end{alertblock}
-\end{frame}
-
-\begin{frame}{Revisão de código}
-	\begin{itemize}
-		\item \textbf{Você} é o responsável pelo código que entra no repositório
-		\item Leia o \textit{diff} inteiro antes do commit
-		\item Peça ao agente para explicar trechos que você não entendeu
-		\item Use um segundo agente (ou uma conversa nova) para revisar:
-		``Revise as mudanças desta branch procurando bugs.''
-		\item No GitHub: o Copilot pode ser adicionado como revisor de um PR
-		(planos que incluem revisão)
-	\end{itemize}
-\end{frame}
-
-
-% =========================================================
-\section{Acesso a aplicações externas}
-% =========================================================
-
-\begin{frame}[fragile]{MCP: \textit{Model Context Protocol}}
-	Protocolo aberto para conectar agentes a \textbf{ferramentas externas}.
-	
-	\espaco
-	\begin{columns}[T]
-		\column{0.38\textwidth}
-		\begin{itemize}
-			\item Um \textbf{servidor MCP} oferece ferramentas
-			\item Qualquer agente compatível pode usá-las
-			\item Ex.: GitHub, bancos de dados, navegador, documentação
-		\end{itemize}
-		
-		\column{0.6\textwidth}
-		\texttt{.vscode/mcp.json}
-		\begin{minted}[fontsize=\tiny]{json}
-			{
-				"servers": {
-					"postgres": {
-						"command": "npx",
-						"args": [
-						"-y",
-						"@modelcontextprotocol/server-postgres",
-						"postgresql://localhost/sig"
-						]
-					}
-				}
-			}
-		\end{minted}
-	\end{columns}
-	
-	\espaco
-	Com isso o agente pode consultar o esquema e os dados do PostGIS.
-\end{frame}
-
-\begin{frame}{O que é uma skill?}
+\begin{frame}{Extensões: o que é uma skill?}
     \textbf{Skill}: pacote de instruções (e arquivos de apoio) que o agente
     carrega \textbf{somente quando a tarefa precisa}.
 
@@ -793,30 +565,7 @@
     \end{block}
 \end{frame}
 
-\begin{frame}{Instruções, skills e MCP}
-    \centering
-    \begin{tabular}{lll}
-        \toprule
-        & \textbf{Entra no contexto} & \textbf{Use para} \\
-        \midrule
-        \texttt{AGENTS.md} & Sempre & Regras gerais do projeto \\
-        \addlinespace
-        Skill & Quando a tarefa pede & Procedimentos específicos \\
-        \addlinespace
-        Servidor MCP & Descrição das ferramentas & Acesso a sistemas externos \\
-        \bottomrule
-    \end{tabular}
-
-    \espaco\espaco
-    \raggedright
-    \begin{exemplo}
-        ``Sempre use type hints'' $\rightarrow$ \texttt{AGENTS.md}\\
-        ``Como publicar uma camada no GeoServer'' $\rightarrow$ skill\\
-        ``Consultar o banco PostGIS'' $\rightarrow$ MCP
-    \end{exemplo}
-\end{frame}
-
-\begin{frame}[fragile]{Estrutura de uma skill}
+\begin{frame}[fragile]{Extensões: estrutura de uma skill}
     \begin{columns}[T]
         \column{0.4\textwidth}
         \begin{minted}{text}
@@ -856,7 +605,7 @@ description: Use ao reprojetar dados
     \end{columns}
 \end{frame}
 
-\begin{frame}{Escrevendo boas skills}
+\begin{frame}{Extensões: escrevendo boas skills}
     \begin{itemize}
         \item A \textbf{descrição} decide quando a skill é usada:
               diga \textit{o que} faz e \textit{quando} usar
@@ -864,9 +613,66 @@ description: Use ao reprojetar dados
         \item Coloque código repetitivo em \textbf{scripts}, não no texto
         \item Uma skill, um assunto
     \end{itemize}
+\end{frame}
 
-    \espaco
-    \textbf{Outras formas de estender agentes}
+\begin{frame}[fragile]{Extensões: MCP (\textit{Model Context Protocol})}
+	Protocolo aberto para conectar agentes a \textbf{ferramentas externas}.
+
+	\espaco
+	\begin{columns}[T]
+		\column{0.38\textwidth}
+		\begin{itemize}
+			\item Um \textbf{servidor MCP} oferece ferramentas
+			\item Qualquer agente compatível pode usá-las
+			\item Ex.: GitHub, bancos de dados, navegador, documentação
+		\end{itemize}
+
+		\column{0.6\textwidth}
+		\texttt{.vscode/mcp.json}
+		\begin{minted}[fontsize=\tiny]{json}
+			{
+				"servers": {
+					"postgres": {
+						"command": "npx",
+						"args": [
+						"-y",
+						"@modelcontextprotocol/server-postgres",
+						"postgresql://localhost/sig"
+						]
+					}
+				}
+			}
+		\end{minted}
+	\end{columns}
+
+	\espaco
+	Com isso o agente pode consultar o esquema e os dados do PostGIS.
+\end{frame}
+
+\begin{frame}{Extensões: instruções, skills ou MCP?}
+    \centering
+    \begin{tabular}{lll}
+        \toprule
+        & \textbf{Entra no contexto} & \textbf{Use para} \\
+        \midrule
+        \texttt{AGENTS.md} & Sempre & Regras gerais do projeto \\
+        \addlinespace
+        Skill & Quando a tarefa pede & Procedimentos específicos \\
+        \addlinespace
+        Servidor MCP & Descrição das ferramentas & Acesso a sistemas externos \\
+        \bottomrule
+    \end{tabular}
+
+    \espaco\espaco
+    \raggedright
+    \begin{exemplo}
+        ``Sempre use type hints'' $\rightarrow$ \texttt{AGENTS.md}\\
+        ``Como publicar uma camada no GeoServer'' $\rightarrow$ skill\\
+        ``Consultar o banco PostGIS'' $\rightarrow$ MCP
+    \end{exemplo}
+\end{frame}
+
+\begin{frame}{Extensões: outras formas de estender agentes}
     \begin{itemize}
         \item \textbf{Prompts reutilizáveis / slash commands}: atalhos que você chama
         \item \textbf{Agentes personalizados / subagentes}: papéis com
@@ -876,12 +682,40 @@ description: Use ao reprojetar dados
     \end{itemize}
 \end{frame}
 
-
 % =========================================================
-\section{Boas práticas e riscos}
+\section{Fluxo de trabalho}
 % =========================================================
 
-\begin{frame}{Pedidos eficazes}
+\begin{frame}{Fluxo: ciclo de trabalho com git}
+	\centering
+	\begin{tikzpicture}[
+		node distance=0.5cm,
+		etapa/.style={draw, rounded corners, fill=PastelGreen!60,
+			minimum width=2cm, minimum height=0.8cm, align=center,
+			font=\footnotesize},
+		seta/.style={-{Stealth[length=2.5mm]}, thick}]
+		\node[etapa] (b) {Criar\\branch};
+		\node[etapa, right=of b] (t) {Pedir\\tarefa};
+		\node[etapa, right=of t] (d) {Revisar\\diff};
+		\node[etapa, right=of d] (x) {Rodar\\testes};
+		\node[etapa, right=of x] (c) {Commit\\e PR};
+		\draw[seta] (b) -- (t);
+		\draw[seta] (t) -- (d);
+		\draw[seta] (d) -- (x);
+		\draw[seta] (x) -- (c);
+		\draw[seta] (x.south) -- ++(0,-0.5) -| node[pos=0.25, below, font=\footnotesize] {falhou ou não gostou} (t.south);
+	\end{tikzpicture}
+
+	\espaco\espaco
+	\raggedright
+	\begin{itemize}
+		\item O \textbf{git é a sua rede de segurança}: tudo pode ser desfeito
+		\item Faça commits pequenos e frequentes
+		\item Nunca trabalhe direto na \texttt{main}
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Fluxo: pedidos eficazes}
     \begin{columns}[T]
         \column{0.48\textwidth}
         \textbf{Vago}
@@ -910,11 +744,182 @@ description: Use ao reprojetar dados
     \end{itemize}
 \end{frame}
 
-\begin{frame}{Segurança}
+\begin{frame}{Fluxo: quando o pedido é vago, o agente inventa}
+	\footnotesize
+	\textbf{Pedido:} \textit{``Vamos criar um pequeno jogo de rpg em python com
+		a biblioteca arcade. Utilize uv para gerenciar o ambiente. Crie a
+		documentação para trabalhar com agentes.''}
+
+	\vspace{0.1cm}
+	\centering
+	\includegraphics[width=0.95\textwidth, trim=0 134 0 244, clip]
+	{agentes_desenvolvimento_figs/bad_agent.png}
+
+	\raggedright
+	\begin{columns}[T]
+		\column{0.48\textwidth}
+		\begin{itemize}
+			\item Nome, regras e interface: \textbf{inventados}
+			(10 arquivos, +449 linhas)
+			\item As docs registram as invenções como \textbf{decisões
+				do projeto}
+			\item ``5 testes passaram'': testam o que o \textbf{agente}
+			decidiu, não o que você queria
+		\end{itemize}
+
+		\column{0.50\textwidth}
+		\begin{block}{Pedido melhor}
+			\footnotesize
+			``Quero criar um pequeno RPG em Python com arcade, usando uv.
+			\textbf{Antes de escrever código}, faça perguntas sobre o que não
+			está definido (nome, mecânicas, escopo). Depois proponha um plano
+			em \texttt{docs/PLANO.md}. \textbf{Não implemente até eu aprovar.}''
+		\end{block}
+	\end{columns}
+\end{frame}
+
+\begin{frame}{Fluxo: explorar, planejar, implementar}
+	Para tarefas maiores, não peça o código de imediato.
+
+	\espaco
+	\begin{enumerate}
+		\item \textbf{Explorar}: ``Leia o módulo de importação e explique como
+		os dados são validados. Não altere nada.''
+		\item \textbf{Planejar}: ``Proponha um plano para suportar GeoPackage.''
+		(modo \textbf{Plan})
+		\item \textbf{Revisar o plano}: corrija o rumo antes de gastar tempo
+		\item \textbf{Implementar}: ``Execute o plano. Rode os testes ao final.''
+	\end{enumerate}
+
+	\espaco
+	\begin{block}{Por quê?}
+		Corrigir um plano é barato. Corrigir 300 linhas de código na direção
+		errada é caro.
+	\end{block}
+\end{frame}
+
+\begin{frame}{Fluxo: documentação que acompanha o projeto}
+	O chat se perde; \textbf{arquivos no repositório} ficam.
+
+	\espaco
+	\begin{itemize}
+		\item \texttt{README.md}: objetivo, como instalar e rodar
+		\item \texttt{AGENTS.md}: comandos, convenções e a regra
+		``leia o PLANO no início de cada tarefa e atualize-o ao terminar''
+		\item \texttt{docs/PLANO.md}: lista de etapas, marcadas ao concluir
+		\item \texttt{docs/DECISOES.md}: o que foi decidido e por quê
+	\end{itemize}
+
+	\espaco
+	\begin{block}{No dia a dia}
+		Uma conversa nova começa com ``Leia \texttt{docs/PLANO.md} e siga para
+		a próxima etapa.'' Revise e faça commit desses arquivos junto com o código.
+	\end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Fluxo: pedido modelo para iniciar a documentação}
+	\begin{minted}{text}
+		Vamos iniciar a documentação deste projeto: [descreva em 2 ou 3 frases].
+		Não escreva código.
+
+		1. Faça no máximo 5 perguntas, só sobre o que muda o plano: objetivo,
+		quem vai usar, o que é "pronto" na primeira versão. Sugira uma
+		resposta para cada uma.
+		2. Tecnologias e detalhes técnicos: proponha você, com justificativa curta.
+		3. Crie apenas: README.md, AGENTS.md (curto: comandos, convenções,
+		regras), docs/PLANO.md (etapas a marcar) e docs/DECISOES.md
+		(decisão, motivo, decidido ou proposto).
+		4. O que eu não definir, marque como A DEFINIR. Não invente.
+		5. No AGENTS.md, inclua a regra: ler o PLANO no início de cada tarefa
+		e atualizá-lo ao terminar.
+		6. Rode os comandos que documentar para confirmar que funcionam.
+	\end{minted}
+
+	\vspace{0.15cm}
+	\footnotesize
+	Revise a documentação e faça o commit \textbf{antes} de pedir a primeira etapa.
+\end{frame}
+
+\begin{frame}{Fluxo: testes como verificação}
+	O agente precisa de uma forma \textbf{objetiva} de saber se acertou.
+
+	\espaco
+	\begin{itemize}
+		\item Testes automatizados (\texttt{pytest})
+		\item Um script que roda e produz uma saída esperada
+		\item Linters e verificação de tipos
+	\end{itemize}
+
+	\espaco
+	\begin{exemplo}
+		``Escreva primeiro um teste que falha para a conversão de graus
+		decimais para GMS. Depois implemente até o teste passar.''
+	\end{exemplo}
+
+	\espaco
+	\begin{alertblock}{Atenção}
+		Confira se o agente não ``resolveu'' alterando o teste para passar.
+	\end{alertblock}
+\end{frame}
+
+\begin{frame}{Fluxo: revisão de código}
+	\begin{itemize}
+		\item \textbf{Você} é o responsável pelo código que entra no repositório
+		\item Leia o \textit{diff} inteiro antes do commit
+		\item Peça ao agente para explicar trechos que você não entendeu
+		\item Use um segundo agente (ou uma conversa nova) para revisar:
+		``Revise as mudanças desta branch procurando bugs.''
+		\item No GitHub: o Copilot pode ser adicionado como revisor de um PR
+		(planos que incluem revisão)
+	\end{itemize}
+\end{frame}
+
+% =========================================================
+\section{Boas práticas e riscos}
+% =========================================================
+
+\begin{frame}{Boas práticas: gerenciamento de contexto}
+    \begin{itemize}
+        \item Cada arquivo lido e cada saída de comando \textbf{ocupa contexto}
+        \item Conversas longas ficam lentas, caras e confusas
+        \item Quando o contexto enche, a ferramenta \textbf{resume} a conversa
+              (e detalhes se perdem)
+    \end{itemize}
+
+    \espaco
+    \textbf{O que fazer}
+    \begin{itemize}
+        \item \textbf{Uma tarefa por conversa}: comece um chat novo ao mudar de assunto
+        \item Indique os arquivos relevantes em vez de deixar o agente procurar
+        \item Evite colar logs enormes: recorte a parte que importa
+        \item Registre decisões importantes em arquivos, não só no chat
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Boas práticas: custo e cotas}
+    \begin{itemize}
+        \item Todo uso consome tokens, mesmo em planos ``gratuitos''
+        \item Planos gratuitos têm \textbf{cota mensal}: quando acaba, para
+        \item Modelos maiores gastam a cota mais rápido
+        \item Tarefas longas no modo agente consomem muito mais que o chat
+    \end{itemize}
+
+    \espaco
+    \textbf{Economize}
+    \begin{itemize}
+        \item Modelos menores para perguntas simples no chat;
+              modelos mais capazes para o modo agente
+        \item Mantenha o contexto enxuto (slide anterior)
+        \item Planeje antes: menos idas e voltas
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Boas práticas: segurança}
     \begin{itemize}
         \item \textbf{Segredos}: o agente pode ler \texttt{.env} e chaves.
               Não coloque credenciais no repositório nem no chat.
-        \item \textbf{Comandos destrutivos}: leia antes de aprovar.
+        \item \textbf{Comandos destrutivos}: leia antes de aprovar
+              (ver \textit{Agentes: permissões}).
         \item \textbf{Dependências}: confira se o pacote sugerido existe e é o
               correto (pacotes inventados são um vetor de ataque).
         \item \textbf{\textit{Prompt injection}}: textos em arquivos, issues ou
@@ -929,24 +934,7 @@ description: Use ao reprojetar dados
     \end{alertblock}
 \end{frame}
 
-\begin{frame}{Custo e cotas}
-    \begin{itemize}
-        \item Todo uso consome tokens, mesmo em planos ``gratuitos''
-        \item Planos gratuitos têm \textbf{cota mensal}: quando acaba, para
-        \item Modelos maiores gastam a cota mais rápido
-        \item Tarefas longas no modo agente consomem muito mais que o chat
-    \end{itemize}
-
-    \espaco
-    \textbf{Economize}
-    \begin{itemize}
-        \item Use o modelo automático ou menor para tarefas simples
-        \item Comece conversas novas em vez de arrastar contexto antigo
-        \item Planeje antes: menos idas e voltas
-    \end{itemize}
-\end{frame}
-
-\begin{frame}{Agentes e aprendizado}
+\begin{frame}{Boas práticas: agentes e aprendizado}
     \begin{alertblock}{O risco}
         Entregar código que funciona sem entender por quê.
         Na prova, no estágio e no trabalho, quem responde é você.
@@ -963,6 +951,18 @@ description: Use ao reprojetar dados
 
     \espaco
     O agente acelera quem sabe o que quer. Ele não substitui saber.
+\end{frame}
+
+\begin{frame}{Boas práticas: resumo}
+    \begin{itemize}
+        \item LLMs preveem tokens e só sabem o que está no \textbf{contexto}
+        \item Agentes são LLMs em um \textbf{loop} com ferramentas
+        \item \texttt{AGENTS.md} dá contexto fixo; \textbf{skills} trazem
+              conhecimento sob demanda; \textbf{MCP} conecta sistemas externos
+        \item Git e testes são a rede de segurança
+        \item Planeje, peça com precisão, \textbf{revise sempre}
+        \item Você continua responsável pelo código
+    \end{itemize}
 \end{frame}
 
 % =========================================================
@@ -989,7 +989,7 @@ description: Use ao reprojetar dados
     \end{enumerate}
 \end{frame}
 
-\begin{frame}{Desafio extra: sua própria skill}
+\begin{frame}{Exercício: desafio extra com sua própria skill}
     \begin{enumerate}
         \item Crie \texttt{.github/skills/validar-geometrias/SKILL.md}
         \item Descreva os passos para checar geometrias inválidas com
@@ -1002,18 +1002,6 @@ description: Use ao reprojetar dados
 
     \espaco
     \textbf{Entrega}: link do PR com o código, os testes e a skill.
-\end{frame}
-
-\begin{frame}{Resumo}
-    \begin{itemize}
-        \item LLMs preveem tokens e só sabem o que está no \textbf{contexto}
-        \item Agentes são LLMs em um \textbf{loop} com ferramentas
-        \item \texttt{AGENTS.md} dá contexto fixo; \textbf{skills} trazem
-              conhecimento sob demanda; \textbf{MCP} conecta sistemas externos
-        \item Git e testes são a rede de segurança
-        \item Planeje, peça com precisão, \textbf{revise sempre}
-        \item Você continua responsável pelo código
-    \end{itemize}
 \end{frame}
 
 \end{document}
