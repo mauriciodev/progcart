@@ -33,7 +33,7 @@ Professor: Maurício C. M. de Paulo - D.Sc.
 - [ORM com SQLAlchemy e FastAPI](aulas/banco_de_dados_relacionais_ORM.pdf) (Iniciado)
 - [Laboratório de SQL em DuckDB](https://colab.research.google.com/github/mauriciodev/progcart/blob/main/aulas/jupyter/duckdb_brasil.ipynb) (Iniciado)
 - [Projeto 3](https://github.com/mauriciodev/progcart/raw/refs/heads/main/projeto_3_geoprocessamento/docs/projeto3.pptx): Desenvolver um plugin de QGIS que acessa tabelas em PostgreSQL e executa consultas.
-- [Aula 15 Serviços web de geoinformação](aulas/Servi%C3%A7os_web_geogr%C3%A1ficos.pdf)
+- [Aula 15 Serviços web de geoinformação](aulas/servicos_web_geograficos.pdf) (ok)
 
 ### Geoprocessamento no PyQGIS
 - [Aula Extra PyQGIS - Geometrias](aulas/pyqgis_geometries.pdf) (ok)
