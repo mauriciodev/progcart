@@ -1,0 +1,544 @@
+\documentclass{beamer}
+
+%lembre-se de configurar o pdflatex com:
+%pdflatex -shell-escape -synctex=1 -interaction=nonstopmode  -output-directory=build  %.tex
+
+\usepackage{aula}
+\usepackage{xurl} % quebra URLs longas em qualquer posição
+\usetikzlibrary{fit,backgrounds}
+
+\title{Serviços web geográficos}
+\date{\today}
+
+\tikzset{
+    % caixa pequena dos diagramas cliente/servidor
+    mini/.style={caixa=#1, minimum width=1.5cm, minimum height=0.8cm, font=\scriptsize},
+    % componente de servidor no diagrama do webmapdocker
+    comp/.style={caixa=#1, minimum width=2.1cm, minimum height=0.8cm, font=\scriptsize},
+    lig/.style={line width=1.2pt, draw=CorCinza!80!black},
+    lig2/.style={seta=CorCinza, dashed, {Stealth[length=7pt]}-{Stealth[length=7pt]}},
+}
+
+% ---------------------------------------------------------------------
+% Diagrama cliente/servidor de um serviço
+% \diagservico{nome}{pedido do cliente}{resposta do servidor}
+% ---------------------------------------------------------------------
+\newcommand{\diagservico}[3]{%
+\begin{tikzpicture}
+    \node[mini=CorCliente] (c) {Cliente};
+    \node[mini=CorServidor, right=3cm of c] (s) {Servidor};
+    \node[font=\small\bfseries, align=center] at ($(c)!0.5!(s)$) {#1\\[-2pt]{\tiny\mdseries (http)}};
+    \draw[seta=CorVerde] (c.north) to[out=60, in=120] node[rotulo, above] {#2} (s.north);
+    \draw[seta=CorAzul] (s.south) to[out=-120, in=-60] node[rotulo, below] {#3} (c.south);
+\end{tikzpicture}%
+}
+
+\begin{document}
+
+\input{capa}
+
+\sumario
+
+% =====================================================================
+\section{Introdução}
+% =====================================================================
+
+\begin{frame}{Resumo dos serviços OGC}
+    \centering
+    \resizebox{0.42\textwidth}{!}{\diagservico{WMS}
+        {Quero uma imagem representando\\a região $X_{min}, Y_{min}, X_{max}, Y_{max}$}
+        {Imagem (png, jpg, gif...)}}
+    \hfill
+    \resizebox{0.42\textwidth}{!}{\diagservico{WFS}
+        {Quero os dados vetoriais\\do Brasil...}
+        {Feições (gml, shp, geojson...)}}
+
+    \resizebox{0.42\textwidth}{!}{\diagservico{WCS}
+        {Quero um recorte da imagem original\\nas coordenadas...}
+        {Cobertura (geotiff, etc.)}}
+    \hfill
+    \resizebox{0.42\textwidth}{!}{\diagservico{CSW}
+        {Quais produtos você tem\\catalogados nessa região?}
+        {Lista de metadados (XML)}}
+\end{frame}
+
+\begin{frame}{Resumo dos serviços OGC: WMS-C}
+    \centering
+    \begin{tikzpicture}[every node/.append style={minimum width=1.9cm}]
+        \node[mini=CorCliente] (c) {Cliente};
+        \node[mini=CorServidor, right=3.2cm of c] (cache) {Servidor\\Cache};
+        \node[mini=CorServidor, right=3.2cm of cache] (wms) {Servidor\\WMS};
+        \node[font=\small\bfseries, align=center] at ($(c)!0.5!(cache)$) {WMS-C\\[-2pt]{\tiny\mdseries (http)}};
+        \node[font=\small\bfseries, align=center] at ($(cache)!0.5!(wms)$) {WMS\\[-2pt]{\tiny\mdseries (http)}};
+        \draw[seta=CorVerde] (c.north) to[out=60, in=120]
+            node[rotulo, above] {Quero uma imagem representando\\a região $X_{min}, Y_{min}, X_{max}, Y_{max}$} (cache.north);
+        \draw[seta=CorAzul] (cache.south) to[out=-120, in=-60]
+            node[rotulo, below] {Tile do cache} (c.south);
+        \draw[seta=CorVerde] (cache.north) to[out=60, in=120]
+            node[rotulo, above] {Ainda não tenho este mapa.\\Preciso que ele seja gerado.} (wms.north);
+        \draw[seta=CorAzul] (wms.south) to[out=-120, in=-60]
+            node[rotulo, below] {Novo tile} (cache.south);
+    \end{tikzpicture}
+
+    \vspace{0.6cm}
+
+    \begin{itemize}
+        \item O cliente faz um pedido WMS comum.
+        \item O cache só aciona o servidor WMS quando o tile ainda não existe.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Componentes dos serviços OGC do webmapdocker}
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}
+        % componentes do servidor
+        \node[comp=CorVerde] (mapserver) at (0, 1.6) {MapServer};
+        \node[comp=CorAzul] (nginx) at (4.6, 2.6) {NGINX};
+        \node[comp=CorRoxo] (mapcache) at (2.4, 0.2) {MapCache};
+        \node[comp=CorBanco] (postgis) at (-1.4, -0.4) {Postgres/\\PostGIS};
+        \node[comp=CorAmarelo] (pycsw) at (2.4, -1.4) {PyCSW};
+
+        \draw[lig] (mapserver) |- node[rotulo, pos=0.75, above] {WMS/WFS/WCS} (nginx);
+        \draw[lig] (mapserver.south) |- node[rotulo, pos=0.75, below] {WMS} (mapcache.west);
+        \draw[lig] (mapcache.east) -| node[rotulo, pos=0.75, left] {WMTS} ([xshift=-4mm]nginx.south);
+        \draw[lig] (pycsw.east) -| node[rotulo, pos=0.25, above] {CSW} ([xshift=4mm]nginx.south);
+        \draw[lig] (postgis) |- (mapserver.west);
+        \draw[lig] (postgis) |- (pycsw.west);
+
+        % contêiner docker
+        \begin{scope}[on background layer]
+            \node[draw=CorAzul!75!black, fill=CorAzul!6, thick, rounded corners=8pt,
+                inner sep=8pt, fit=(mapserver)(nginx)(mapcache)(postgis)(pycsw)] (docker) {};
+        \end{scope}
+        \node[anchor=north west, font=\scriptsize\bfseries, text=CorAzul!75!black]
+            at (docker.north west) {DOCKER};
+        \node[font=\small\bfseries, above=1pt of docker] {BDGEx};
+
+        % clientes
+        \node[comp=CorCliente, right=1.8cm of nginx] (sig) {Softwares de SIG\\{\tiny QGIS}};
+        \node[comp=CorCliente, below=0.5cm of sig] (nav) {Navegadores\\{\tiny + Leaflet, OpenLayers}};
+        \node[comp=CorCliente, below=0.5cm of nav] (app) {Aplicativos\\{\tiny flutter\_map}};
+        \node[font=\small\bfseries, above=8pt of sig] {Exemplos de clientes};
+        \draw[lig2] (nginx.east) -- node[rotulo, above] {http\\https} (sig.west);
+        \draw[lig2] (nginx.east) -- (nav.west);
+        \draw[lig2] (nginx.east) -- (app.west);
+    \end{tikzpicture}%
+    }
+
+    \vspace{0.2cm}
+    {\footnotesize Ex.: \url{http://bdgex.eb.mil.br/mobile} \hfill \textit{Adaptado de Carvalho e Monteiro (2023)}}
+\end{frame}
+
+% =====================================================================
+\section{Serviços OGC}
+% =====================================================================
+
+\subsection{WMS}
+
+\begin{frame}[fragile]{WMS: Serviço de mapas}
+    \begin{itemize}
+        \item \textbf{GetCapabilities:} indica se o servidor está funcionando e o que ele é capaz de servir.
+        \begin{itemize}
+            \item \scriptsize\url{https://bdgex.eb.mil.br/mapcache?service=WMS&request=GetCapabilities}
+        \end{itemize}
+        \item \textbf{GetMap:}
+        \begin{itemize}
+            \item \scriptsize\url{https://bdgex.eb.mil.br/mapcache?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&FORMAT=image%2Fpng&TRANSPARENT=true&LAYERS=ctm250%2Cctm100%2Cctm50%2Cctm25&TILED=true&WIDTH=256&HEIGHT=256&SRS=EPSG%3A4326&BBOX=-43.27%2C-22.89%2C-43.25%2C-22.87}
+        \end{itemize}
+        \item \textbf{Organização do BDGEx}
+        \begin{itemize}
+            \scriptsize
+            \item \url{https://bdgex.eb.mil.br/mapcache}: WMS Cache (MapCache)
+            \item \url{https://bdgex.eb.mil.br/ms}: servidor de mapas de dados auxiliares (ex.: mapa índice do BDGEx)
+            \item \url{https://bdgex.eb.mil.br/ms25}: servidor de mapas da escala 1:25.000 (MapServer)
+            \item \url{https://bdgex.eb.mil.br/ms50}
+            \item \url{https://bdgex.eb.mil.br/ms100}
+            \item \url{https://bdgex.eb.mil.br/ms250}
+            \item \url{https://bdgex.eb.mil.br/multiscale} (beta, sem atualização de cartas)
+        \end{itemize}
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{WMS: Serviço de mapas}
+    \textbf{Serviços OGC no MapCache:}
+    \begin{itemize}
+        \item \textbf{WMS-C (Cached):} pode ser requisitado como um WMS normal, mas a resposta é uma composição de tiles.
+        \item \textbf{WMTS (tiles):} deve ser requisitado conforme o padrão WMTS, respeitando a estrutura de tiles descrita no GetCapabilities.
+    \end{itemize}
+
+    \espaco
+
+    \textbf{No BDGEx Mobile:}
+    \begin{itemize}
+        \item \scriptsize\url{https://bdgex.eb.mil.br/bdgexapp/mobile/?l=953&c=-43.233105,-22.882683&z=13}
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{WMS: acesso pelo QGIS}
+    \textbf{No QGIS:} Layer $\rightarrow$ Add Layer $\rightarrow$ Add WMS/WMTS Layer: \url{http://bdgex.eb.mil.br/ms25}
+
+    \espaco
+
+    \begin{columns}[c]
+        \column{0.38\textwidth}
+        \colimage{servicos_web_geograficos_figs/qgis_menu_wms.png}
+
+        \column{0.34\textwidth}
+        \colimage{servicos_web_geograficos_figs/qgis_conexao_wms.png}
+
+        \column{0.24\textwidth}
+        \footnotesize
+        Ao apertar ``Connect'', se o QGIS for para a aba \textit{tilesets}, ele identificou um WMTS. Caso contrário, WMS.
+
+        \espaco
+
+        Camadas recomendadas: \texttt{ctm\_idx} e \texttt{ctm}
+    \end{columns}
+\end{frame}
+
+\subsection{WFS}
+
+\begin{frame}[fragile]{WFS: Serviço de feições (dados vetoriais)}
+    \begin{alertblock}{Atenção}
+        Serviço pesado. Requisições grandes podem não ser atendidas.
+    \end{alertblock}
+
+    \begin{itemize}
+        \item \textbf{GetCapabilities:} indica se o servidor está funcionando e o que ele é capaz de servir.
+        \begin{itemize}
+            \item \scriptsize\url{https://bdgex.eb.mil.br/ms25?service=WFS&request=GetCapabilities}
+        \end{itemize}
+        \item \textbf{GetFeature:}
+        \begin{itemize}
+            \item \scriptsize\url{https://bdgex.eb.mil.br/ms25?service=wfs&request=GetFeature&typeName=Trecho_Drenagem_L&version=1.1.0&resultType=results&bbox=-51.42,0.76,-51.18,0.91}
+        \end{itemize}
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{WFS: Serviço de feições (dados vetoriais)}
+    \begin{columns}[c]
+        \column{0.48\textwidth}
+        \scriptsize
+        \textbf{No BDGEx:} o link abaixo foi obtido seguindo:
+        \begin{enumerate}
+            \item Abrir a árvore de navegação completa.
+            \item Geoinformação de referência (Vetoriais) $\rightarrow$ 25.000 $\rightarrow$ Hidrografia $\rightarrow$ Trecho de Drenagem
+        \end{enumerate}
+        {\scriptsize\url{https://bdgex.eb.mil.br/bdgexapp/mobile/?l=675,664,676&c=-51.308580,0.845441&z=9}}
+
+        Usar a ferramenta de recorte.
+
+        \espaco
+
+        \textbf{No QGIS:} Layer $\rightarrow$ Add Layer $\rightarrow$ Add WFS Layer
+        \begin{enumerate}
+            \item \url{http://bdgex.eb.mil.br/ms25}
+            \item Conectar
+            \item Escolher uma camada: \texttt{Trecho\_Drenagem\_L}
+        \end{enumerate}
+        Recomenda-se utilizar a camada do MapCache (via WMS) para localizar a região antes de pedir o WFS.
+
+        \column{0.5\textwidth}
+        \colimage{servicos_web_geograficos_figs/qgis_wfs.png}
+    \end{columns}
+\end{frame}
+
+\subsection{WCS}
+
+\begin{frame}[fragile]{WCS: Serviço de coberturas (dados raster)}
+    \begin{alertblock}{Atenção}
+        Serviço pesado. Requisições grandes podem não ser atendidas.
+    \end{alertblock}
+
+    \begin{itemize}
+        \item \textbf{GetCapabilities:} indica se o servidor está funcionando e o que ele é capaz de servir.
+        \begin{itemize}
+            \item \scriptsize\url{https://bdgex.eb.mil.br/ms25?service=WCS&request=GetCapabilities}
+        \end{itemize}
+        \item \textbf{GetCoverage:}
+        \begin{itemize}
+            \item \scriptsize\url{https://bdgex.eb.mil.br/ms25?service=WCS&request=GetCoverage&coverage=ctm&version=1.0.0&crs=EPSG:4674&bbox=-51.42,0.72,-51.15,0.93&resx=0.0000449156&resy=0.0000449156&format=GTiff}
+        \end{itemize}
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{WCS: Serviço de coberturas (dados raster)}
+    \begin{columns}[c]
+        \column{0.48\textwidth}
+        \scriptsize
+        \textbf{No BDGEx:} o link abaixo foi obtido seguindo:
+        \begin{enumerate}
+            \item Abrir a árvore de navegação completa.
+            \item Geoinformação de referência (Matriciais) $\rightarrow$ 25.000 $\rightarrow$ SCN Carta Topográfica Matricial
+        \end{enumerate}
+        {\scriptsize\url{https://bdgex.eb.mil.br/bdgexapp/mobile/?l=899&c=-51.308580,0.845441&z=9}}
+
+        Usar a ferramenta de recorte.
+
+        \espaco
+
+        \textbf{No QGIS:} Layer $\rightarrow$ Add Layer $\rightarrow$ Add WCS Layer
+        \begin{enumerate}
+            \item \url{http://bdgex.eb.mil.br/ms25}
+            \item Conectar
+            \item Escolher uma camada: \texttt{ctm}
+        \end{enumerate}
+        Recomenda-se utilizar a camada do MapCache (via WMS) para localizar a região antes de pedir o WCS.
+
+        \column{0.5\textwidth}
+        \colimage{servicos_web_geograficos_figs/qgis_wcs.png}
+    \end{columns}
+\end{frame}
+
+\subsection{CSW}
+
+\begin{frame}[fragile]{CSW: Serviço de catálogo (de produtos)}
+    \begin{itemize}
+        \item \textbf{GetCapabilities:} indica se o servidor está funcionando e o que ele é capaz de servir.
+        \begin{itemize}
+            \item \scriptsize\url{https://bdgex.eb.mil.br/csw?service=CSW&request=GetCapabilities}
+        \end{itemize}
+        \item \textbf{GetRecords:} lista os produtos do catálogo.
+        \begin{itemize}
+            \item \scriptsize\url{https://bdgex.eb.mil.br/csw?service=CSW&request=GetRecords&outputSchema=http://www.isotc211.org/2005/gmd&typeNames=csw:Record&outputFormat=application/xml&version=3.0.0&maxRecords=10}
+            \item \scriptsize Cuidado com a quantidade. Pedir o catálogo inteiro no Firefox consome gigabytes para interpretar o XML da resposta.
+        \end{itemize}
+        \item \textbf{GetRecordById:} obtém o metadado de um produto.
+        \begin{itemize}
+            \item \scriptsize\url{https://bdgex.eb.mil.br/csw?service=CSW&version=2.0.2&request=GetRecordById&elementsetname=full&id=24648726-5d7a-11e1-a505-00270e07db9f&typeName=gmd:MD_Metadata&outputSchema=http://www.isotc211.org/2005/gmd}
+        \end{itemize}
+    \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{CSW: informações importantes no XML de metadado}
+    \textbf{Identificação do produto:}
+    \begin{minted}{xml}
+<gmd:identificationInfo> <gmd:MD_DataIdentification> <gmd:citation>
+  <gmd:CI_Citation> <gmd:title>
+    \end{minted}
+
+    \textbf{Tipo de produto:}
+    \begin{minted}{xml}
+<gmd:identificationInfo> <gmd:MD_DataIdentification> <gmd:citation>
+  <gmd:CI_Citation> <gmd:series>
+    \end{minted}
+
+    \textbf{Link de download:}
+    \begin{minted}{xml}
+<gmd:onLine> <gmd:CI_OnlineResource> <gmd:linkage> <gco:CharacterString>
+    \end{minted}
+\end{frame}
+
+\begin{frame}{CSW: Serviço de catálogo (de produtos)}
+    \begin{columns}[c]
+        \column{0.3\textwidth}
+        \textbf{BDGEx}
+        \begin{itemize}
+            \item \footnotesize\url{http://bdgex.eb.mil.br/csw}
+            \item \footnotesize O BDGEx Mobile é um cliente do serviço CSW do BDGEx.
+        \end{itemize}
+
+        \column{0.68\textwidth}
+        \colimage{servicos_web_geograficos_figs/bdgex_mobile_csw.png}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{CSW: acesso pelo QGIS}
+    \begin{columns}[c]
+        \column{0.66\textwidth}
+        \begin{itemize}
+            \item QGIS: plugin \textbf{MetaSearch Catalog Client}
+            \begin{itemize}
+                \item Vem instalado nas versões mais novas.
+            \end{itemize}
+            \item Adicionar o BDGEx na aba ``Services'', botão ``New''.
+            \item Verificar a conexão no botão ``Service Info''.
+            \item Na aba ``Search'' apertar ``enter'' na barra de busca.
+        \end{itemize}
+
+        \espaco
+        \colimage{servicos_web_geograficos_figs/qgis_menu_metasearch.png}
+
+        \column{0.3\textwidth}
+        \colimage{servicos_web_geograficos_figs/metasearch_services.png}
+        \colimage{servicos_web_geograficos_figs/metasearch_search.png}
+    \end{columns}
+\end{frame}
+
+\subsection{WebMapDocker}
+
+\begin{frame}[fragile]{WebMapDocker}
+    Componentes do BDGEx para testes acadêmicos: \url{https://github.com/mauriciodev/webmapdocker}
+
+    \espaco
+
+    \textbf{Instalação} (requer git e docker instalados):
+    \begin{minted}{bash}
+git clone https://github.com/mauriciodev/webmapdocker.git
+cd webmapdocker
+docker-compose up
+    \end{minted}
+
+    \begin{columns}[t]
+        \column{0.48\textwidth}
+        \textbf{Serviços:}
+        \begin{itemize}
+            \scriptsize
+            \item CSW: \url{http://localhost/csw}
+            \item MapServer (WFS, WMS, WCS): \url{http://localhost/ms?map=/etc/mapserver/teste.map}
+            \item MapCache: \url{http://localhost/mapcache}
+        \end{itemize}
+
+        \column{0.5\textwidth}
+        \textbf{Configurações:}
+        \begin{itemize}
+            \scriptsize
+            \item WMS/WFS/WCS: \texttt{mapserver/teste.map} (ou outro \texttt{.map} qualquer)
+            \item WMS cache: \texttt{configs/mapcache.xml}
+            \item Proxy reverso (NGINX): \texttt{configs/nginx\_reverse\_proxy.conf}
+            \item CSW: \texttt{configs/pycsw.cfg}
+        \end{itemize}
+    \end{columns}
+\end{frame}
+
+% =====================================================================
+\section{Serviços não OGC}
+% =====================================================================
+
+\subsection{Tiles XYZ}
+
+\begin{frame}{Serviços de tiles não OGC}
+    \centering
+    \resizebox{0.48\textwidth}{!}{\diagservico{XYZ Tiles\\TMS}
+        {Quero o \textit{tile} (matricial)\\do nível z, coluna x, linha y.}
+        {png, jpg, gif}}
+    \hfill
+    \resizebox{0.48\textwidth}{!}{\diagservico{Vector Tiles}
+        {Quero o \textit{tile} (vetorial)\\do nível z, coluna x, linha y.}
+        {pbf, mbtiles, pmtiles, geojson}}
+
+    \vspace{0.6cm}
+
+    Podem ser gerados em sistemas de arquivos e distribuídos sem um servidor específico,
+    mas também existem servidores especializados nestes padrões.
+
+    \espaco
+
+    Geralmente utilizam \textbf{EPSG:3857} (Web Mercator).
+\end{frame}
+
+\begin{frame}[fragile]{Raster Tiles XYZ}
+    \begin{itemize}
+        \item Não se descreve automaticamente. É necessário conhecer como o serviço foi implementado.
+        \item Google Satellite: {\scriptsize\url{http://mt0.google.com/vt/lyrs=s&hl=en&x={x}&y={y}&z={z}}}
+        \item Google Hybrid: {\scriptsize\url{http://mt0.google.com/vt/lyrs=y&hl=en&x={x}&y={y}&z={z}}}
+    \end{itemize}
+
+    \begin{columns}[c]
+        \column{0.55\textwidth}
+        \colimage{servicos_web_geograficos_figs/qgis_xyz_tiles.png}
+
+        \column{0.4\textwidth}
+        \colimage{servicos_web_geograficos_figs/google_xyz.png}
+    \end{columns}
+\end{frame}
+
+\subsection{Vector Tiles}
+
+\begin{frame}{Vector Tiles XYZ}
+    \begin{itemize}
+        \item Versões mais recentes do MapBox Vector Tiles se descrevem automaticamente (JSON).
+        \begin{itemize}
+            \item \scriptsize\url{https://tiles.openfreemap.org/planet/}
+            \item \scriptsize\url{https://tiles.openfreemap.org/planet/20250917_001001_pt/{z}/{x}/{y}.pbf}
+        \end{itemize}
+    \end{itemize}
+
+    \begin{columns}[c]
+        \column{0.44\textwidth}
+        \begin{itemize}
+            \item Pode incluir os estilos de visualização com o dado vetorial, mas o usuário ainda pode alterar os estilos no aplicativo cliente.
+        \end{itemize}
+
+        \column{0.54\textwidth}
+        \colimage{servicos_web_geograficos_figs/vector_tiles.png}
+    \end{columns}
+\end{frame}
+
+\subsection{STAC}
+
+\begin{frame}{STAC}
+    \begin{columns}[c]
+        \column{0.58\textwidth}
+        \begin{itemize}
+            \item Simultaneamente é um catálogo e serviço de coberturas (CSW e WCS).
+            \item Similar ao OGC API Records.
+            \item \scriptsize\url{https://planetarycomputer.microsoft.com/docs/reference/stac/}
+            \item \scriptsize\url{https://planetarycomputer.microsoft.com/api/stac/v1}
+            \item Plugin \textbf{STAC API Browser} do QGIS.
+        \end{itemize}
+
+        \column{0.4\textwidth}
+        \colimage{servicos_web_geograficos_figs/stac_qgis.png}
+    \end{columns}
+\end{frame}
+
+% =====================================================================
+\section{Conclusão}
+% =====================================================================
+
+\begin{frame}{Exemplos de serviços e componentes}
+    \begin{itemize}
+        \item MapServer, GeoServer, QGIS Server, ArcGIS Server
+        \begin{itemize}
+            \item WMS / OGC API Maps
+            \item WFS / OGC API Features
+            \item WCS / OGC API Coverages
+        \end{itemize}
+        \item MapCache, GeoServer, TileServer GL, ArcGIS Server, Google Maps, GDAL (sistema de arquivos), Martin (especializado em vector tiles)
+        \begin{itemize}
+            \item WMTS / OGC API Tiles
+            \item TMS / XYZ Tiles
+            \item WMS-C
+            \item Vector Tiles
+        \end{itemize}
+        \item PyCSW, GeoNetwork
+        \begin{itemize}
+            \item CSW / OGC API Records
+        \end{itemize}
+        \item PySTAC: sistema de arquivos
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Exemplos de clientes}
+    \begin{itemize}
+        \item \textbf{Aplicativos desktop}
+        \begin{itemize}
+            \item QGIS, gvSIG, ArcGIS Desktop
+        \end{itemize}
+        \item \textbf{Bibliotecas para desenvolvimento web}
+        \begin{itemize}
+            \item OpenLayers, Leaflet, MapLibre GL, entre outras.
+        \end{itemize}
+        \item \textbf{Bibliotecas para Python}
+        \begin{itemize}
+            \item OWSLib, GDAL/OGR
+        \end{itemize}
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Conclusão}
+    \begin{itemize}
+        \item Os serviços de geoinformação permitem que outros sistemas consumam informação diretamente dos servidores.
+        \item Os serviços podem ser consumidos:
+        \begin{itemize}
+            \item pelo link no navegador;
+            \item por meio de um cliente JavaScript (Leaflet, MapLibre GL, OpenLayers);
+            \item por um cliente de SIG;
+            \item por outro sistema qualquer (ex.: Python OWSLib, PySTAC, pyogcapi).
+        \end{itemize}
+    \end{itemize}
+\end{frame}
+
+\end{document}
