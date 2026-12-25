@@ -1,0 +1,958 @@
+\documentclass{beamer}
+
+%lembre-se de configurar o pdflatex com:
+%pdflatex -shell-escape -synctex=1 -interaction=nonstopmode  -output-directory=build  %.tex
+
+\usepackage{aula}
+\usepackage{xurl}
+
+\title[Jogo em Godot com agentes]{Estudo de caso: um jogo em Godot com Claude Code}
+\date{\today}
+
+\begin{document}
+
+\input{capa}
+
+\sumario
+
+% =========================================================
+\section{O projeto}
+% =========================================================
+
+\begin{frame}{Projeto: como começou}
+    A ideia do projeto começou com uma pergunta:
+
+    \espaco
+    \begin{block}{}
+        \centering
+        \large
+        \vspace{0.2cm}
+        \textit{``Minha filha vai ganhar um tablet de natal.\\
+        O que ela vai jogar no tablet?''}
+        \vspace{0.2cm}
+    \end{block}
+
+    \espaco
+    \textbf{Da pergunta aos requisitos:}
+    \begin{itemize}
+        \item Escolher o jogo pela \textbf{figura}, sem precisar ler
+        \item Funcionar no toque, em tablet e celular, e \textbf{offline}
+        \item Sem anúncios, rastreamento ou links externos
+        \item Fácil de crescer: um jogo novo não muda a tela inicial
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Projeto: Open Kids Game}
+    \begin{columns}[c]
+        \column{0.42\textwidth}
+        Coleção de minijogos infantis em um só aplicativo, com código aberto.
+
+        \espaco
+        \begin{itemize}
+            \item Motor: \textbf{Godot 4.7.2}, em GDScript
+            \item Seis jogos, em português e inglês
+            \item Roda no navegador
+            \item Desenvolvido com o \textbf{Claude Code}
+        \end{itemize}
+
+        \column{0.55\textwidth}
+        \colimage{jogo_godot_com_agentes_figs/tela_inicial.png}
+    \end{columns}
+
+    \espaco
+    \centering
+    {\footnotesize Código: \url{https://github.com/mauriciodev/openkidsgame}\\
+    Jogo: \url{https://mauriciodev.github.io/openkidsgame/}}
+\end{frame}
+
+\begin{frame}{Projeto: a ideia central da aula}
+    \centering
+    \resizebox{0.95\textwidth}{!}{%
+    \begin{tikzpicture}
+        \node[caixa=CorAmarelo] (voce) {\textbf{Você}\\decide e revisa};
+        \node[caixa=CorAzul, right=1.8cm of voce] (cc) {\textbf{Claude Code}\\no terminal};
+        \node[caixa=CorLaranja, right=2.8cm of cc] (flux) {\textbf{sd-cli} (FLUX)\\gera imagens};
+        \node[caixa=CorVerde, above=0.5cm of flux] (godot) {\textbf{godot}\\testa e exporta};
+        \node[caixa=CorRoxo, below=0.5cm of flux] (git) {\textbf{git}\\versiona e publica};
+        \draw[seta=CorCinza] ([yshift=6pt]voce.east) -- node[rotulo, above] {pedido} ([yshift=6pt]cc.west);
+        \draw[seta=CorCinza] ([yshift=-6pt]cc.west) -- node[rotulo, below] {resultado} ([yshift=-6pt]voce.east);
+        \draw[seta=CorVerde] (cc.east) -- (godot.west);
+        \draw[seta=CorLaranja] (cc.east) -- node[rotulo, above, pos=0.68] {comandos} (flux.west);
+        \draw[seta=CorRoxo] (cc.east) -- (git.west);
+    \end{tikzpicture}}
+
+    \espaco
+    \raggedright
+    \begin{block}{Linha de comando como integração}
+        Se um programa funciona pelo terminal, o agente consegue usá-lo.
+        Não foi preciso criar um plugin para o Godot nem para o gerador de imagens.
+    \end{block}
+\end{frame}
+
+% =========================================================
+\section{Claude Code no desenvolvimento}
+% =========================================================
+
+\begin{frame}[fragile]{Claude Code: primeiros comandos}
+    \begin{minted}{bash}
+cd openkidsgame
+claude                # abre uma conversa na pasta do projeto
+claude --continue     # retoma a última conversa desta pasta
+claude -p "Explique a estrutura deste projeto"  # responde e sai
+    \end{minted}
+
+    \espaco
+    \textbf{Dentro da conversa:}
+    \begin{itemize}
+        \item \texttt{/init}: cria um \texttt{CLAUDE.md} inicial a partir do código
+        \item \texttt{/clear}: começa uma conversa limpa, para mudar de assunto
+        \item \texttt{Shift+Tab}: alterna os modos, incluindo o de \textbf{planejamento}
+        \item \texttt{!\ comando}: você roda um comando e a saída entra na conversa
+    \end{itemize}
+
+    \espaco
+    {\footnotesize Os conceitos de agente, contexto e permissões estão na aula
+    \textit{Agentes no desenvolvimento de software}.}
+\end{frame}
+
+\begin{frame}[fragile]{Claude Code: instruções do projeto}
+    \begin{columns}[T]
+        \column{0.36\textwidth}
+        O \texttt{CLAUDE.md} tem uma linha, que inclui o outro arquivo:
+        \begin{minted}{markdown}
+@AGENTS.md
+        \end{minted}
+
+        \espaco
+        Assim, as regras ficam em \textbf{um só lugar} e servem também para
+        outros agentes.
+
+        \column{0.6\textwidth}
+        \texttt{AGENTS.md} (trechos traduzidos)
+        \begin{minted}[fontsize=\tiny]{markdown}
+Leia docs/ARCHITECTURE.md antes de mudar a
+estrutura e docs/ADDING_A_GAME.md antes de
+adicionar um jogo.
+
+## Quando o trabalho terminar
+1. Rode os testes. Em mudanças visuais, rode
+   também a verificação web e olhe as capturas.
+2. Atualize o README e os docs, se preciso.
+3. Faça o commit na `main`.
+4. Gere a página: `uv run tools/build_pages.py`
+5. Não faça push. Avise o usuário.
+
+## Regras
+- O repositório é público: nunca inclua nomes
+  ou dados de pessoas reais.
+- Todo texto vai em `i18n/strings.csv`.
+- Sem anúncios, rastreamento ou links externos.
+        \end{minted}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Claude Code: ciclo de uma mudança}
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[etapa/.style={minimum width=2.5cm}]
+        \node[caixa=CorAmarelo, etapa] (p) {\passo{1} Pedido\\em português};
+        \node[caixa=CorAzul, etapa, right=0.7cm of p] (e) {\passo{2} Lê os docs\\e edita};
+        \node[caixa=CorVerde, etapa, right=0.7cm of e] (t) {\passo{3} Testes e\\capturas};
+        \node[caixa=CorRoxo, etapa, right=0.7cm of t] (c) {\passo{4} Docs\\e commit};
+        \node[caixa=CorAmarelo, etapa, right=0.7cm of c] (r) {\passo{5} Você joga\\e publica};
+        \draw[seta] (p) -- (e);
+        \draw[seta] (e) -- (t);
+        \draw[seta] (t) -- (c);
+        \draw[seta] (c) -- (r);
+        \draw[seta=CorVermelho] (t.south) -- ++(0,-0.6) -| node[rotulo, pos=0.25, below] {falhou} (e.south);
+    \end{tikzpicture}}
+
+    \espaco
+    \raggedright
+    \begin{itemize}
+        \item \textbf{Um commit por mudança pronta}: ``Adiciona o jogo de estourar balões''
+        \item O agente testa o que é objetivo; \textbf{você} avalia se o jogo é divertido
+        \item Jogar gera o próximo pedido: teclas maiores no piano, dica só depois
+              de um tempo\ldots
+        \item O \textit{push} fica com você: é ele que torna a mudança pública
+    \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Claude Code: permissões por comando}
+    Libere comandos seguros e repetitivos; bloqueie os que publicam.
+
+    \espaco
+    Exemplo de \texttt{.claude/settings.json}:
+    \begin{minted}{json}
+{
+  "permissions": {
+    "allow": [
+      "Bash(git status)",
+      "Bash(git diff *)",
+      "Bash(godot --headless *)"
+    ],
+    "deny": ["Bash(git push *)"]
+  }
+}
+    \end{minted}
+
+    \espaco
+    \begin{alertblock}{Instrução não é bloqueio}
+        ``Não faça push'' no \texttt{AGENTS.md} é um \textbf{pedido} ao modelo.
+        A regra em \texttt{deny} é aplicada pelo \textbf{programa}.
+    \end{alertblock}
+\end{frame}
+
+% =========================================================
+\section{Documentar decisões e roadmap}
+% =========================================================
+
+\begin{frame}{Documentação: um arquivo para cada pergunta}
+    Estes arquivos foram gerados pelo \textbf{próprio Claude Code}. O pedido foi
+    inicializar uma documentação básica para registrar as decisões do projeto.
+
+    \espaco
+    \centering
+    \small
+    \begin{tabular}{ll}
+        \toprule
+        \textbf{Arquivo} & \textbf{Pergunta que responde} \\
+        \midrule
+        \texttt{README.md} & O que é e como rodar? \\
+        \addlinespace
+        \texttt{AGENTS.md} & Como trabalhar neste repositório? \\
+        \addlinespace
+        \texttt{docs/ARCHITECTURE.md} & Como foi construído e \textbf{por quê}? \\
+        \addlinespace
+        \texttt{docs/ROADMAP.md} & O que está pronto e o que vem depois? \\
+        \addlinespace
+        \texttt{docs/ADDING\_A\_GAME.md} & Como fazer a tarefa mais comum? \\
+        \bottomrule
+    \end{tabular}
+
+    \espaco
+    \raggedright
+    \begin{block}{Por que pedir isso ao agente?}
+        A próxima conversa não conhece os detalhes desta. O que não estiver
+        em um arquivo precisará ser explicado, ou descoberto, de novo.
+    \end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Documentação: registrar uma decisão}
+    Uma decisão útil tem \textbf{escolha}, \textbf{motivo} e
+    \textbf{alternativa descartada}.
+
+    \espaco
+    \texttt{docs/ARCHITECTURE.md} (traduzido)
+    \begin{minted}{markdown}
+## Framework
+
+**Godot 4.7, GDScript, renderizador Compatibility.** Os jogos são o
+centro do aplicativo, e o Godot já traz animação, partículas, física
+e editor visual. O Compatibility atende jogos 2D em aparelhos mais
+antigos e baratos.
+
+Flutter + Flame era a principal alternativa. Oferece mais componentes
+prontos de interface, mas este app tem poucas telas desse tipo.
+    \end{minted}
+
+    \espaco
+    Sem a última parte, alguém (ou outro agente) pode propor o Flutter de novo.
+\end{frame}
+
+\begin{frame}[fragile]{Documentação: pedidos para decisões}
+    \textbf{Antes de decidir}
+    \begin{minted}{text}
+Compare Godot e Flutter + Flame para este projeto. Considere jogos 2D
+animados, celulares antigos e uso offline. Recomende um, mas não
+escreva código nem registre nada até eu escolher.
+    \end{minted}
+
+    \espaco
+    \textbf{Depois de decidir}
+    \begin{minted}{text}
+Vamos de Godot. Registre a decisão, o motivo e a alternativa
+descartada, em no máximo dois parágrafos.
+    \end{minted}
+
+    \espaco
+    \textbf{No fim de uma conversa longa}
+    \begin{minted}{text}
+Liste as decisões que tomamos hoje e que não estão nos docs. Separe
+as que eu aprovei das que você assumiu.
+    \end{minted}
+
+    \espaco
+    Raramente é preciso dizer \textbf{em qual arquivo} registrar: o agente descobre
+    pelo \texttt{AGENTS.md} e pelos documentos que já existem.
+\end{frame}
+
+\begin{frame}[fragile]{Documentação: o roadmap}
+    \begin{columns}[T]
+        \column{0.53\textwidth}
+        \texttt{docs/ROADMAP.md} (trechos traduzidos)
+        \begin{minted}[fontsize=\tiny]{markdown}
+## 2. Aparência e som
+- [x] Animais em SVG no jogo da memória
+- [ ] Uma fonte adequada para crianças
+- [x] Sons e botão de silenciar
+- [ ] Instruções faladas
+
+## 3. Provar que expande
+- [x] Um segundo jogo, sem mudar a tela
+      inicial: balões
+- [x] Quebra-cabeça com figuras à escolha
+- [ ] Categorias
+- [ ] Progresso salvo
+
+## 4. Preparar o lançamento
+- [ ] Android, testado em aparelhos reais
+- [ ] Testes com crianças
+        \end{minted}
+
+        \column{0.44\textwidth}
+        \begin{itemize}
+            \item \textbf{Fases} com um objetivo, não uma lista solta
+            \item Itens \textbf{verificáveis}
+            \item Marcado \textbf{no mesmo commit} do código
+            \item O \texttt{git log} do arquivo mostra o andamento
+        \end{itemize}
+
+        \espaco
+        \begin{block}{Limites}
+            Este roadmap não tem prazos nem critérios de pronto.
+            Se o projeto precisar, peça.
+        \end{block}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Documentação: pedidos para o roadmap}
+    \textbf{Criar}
+    \begin{minted}{text}
+Crie um roadmap com 3 ou 4 fases. Cada fase tem um objetivo e itens
+curtos que dá para verificar. O que eu não defini, marque como
+A DEFINIR. Não invente prazos.
+    \end{minted}
+
+    \textbf{Usar}
+    \begin{minted}{text}
+O que falta no roadmap? Sugira o próximo item, com o motivo.
+    \end{minted}
+
+    \textbf{Manter} (o caminho fica no \texttt{AGENTS.md}, não no pedido)
+    \begin{minted}{markdown}
+- Ao terminar uma tarefa, atualize docs/ROADMAP.md no mesmo commit.
+    \end{minted}
+
+    \begin{alertblock}{Revise como se fosse código}
+        O agente escreve com a mesma segurança o que você decidiu e o que ele supôs.
+    \end{alertblock}
+\end{frame}
+
+% =========================================================
+\section{Conhecer o Godot perguntando ao agente}
+% =========================================================
+
+\begin{frame}{Explorar: não conheço o Godot. E agora?}
+    Você não precisa dominar o ecossistema antes de começar.
+    \textbf{Pergunte ao agente} como funciona e o que é possível fazer.
+
+    \espaco
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[etapa/.style={minimum width=2.7cm}]
+        \node[caixa=CorAmarelo, etapa] (a) {\passo{1} Perguntar\\como funciona};
+        \node[caixa=CorAzul, etapa, right=0.8cm of a] (b) {\passo{2} Ver opções\\e limites};
+        \node[caixa=CorLaranja, etapa, right=0.8cm of b] (c) {\passo{3} Pedir um\\teste pequeno};
+        \node[caixa=CorVerde, etapa, right=0.8cm of c] (d) {\passo{4} Rodar\\e observar};
+        \draw[seta] (a) -- (b);
+        \draw[seta] (b) -- (c);
+        \draw[seta] (c) -- (d);
+        \draw[seta=CorRoxo] (d.south) -- ++(0,-0.5) -| node[rotulo, pos=0.25, below] {nova pergunta, agora mais precisa} (a.south);
+    \end{tikzpicture}}
+
+    \espaco
+    \raggedright
+    \begin{itemize}
+        \item A primeira pergunta pode ser \textbf{vaga}: ela serve para descobrir
+              o vocabulário
+        \item Cada volta traz termos novos, que melhoram a pergunta seguinte
+        \item Avance quando souber explicar o que acabou de ver
+    \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Explorar: uma conversa em rodadas}
+    \textbf{Rodada 1: o mapa geral}
+    \begin{minted}{text}
+Nunca usei Godot, mas programo em Python. Explique as peças principais
+e como elas se encaixam. Não crie arquivos.
+    \end{minted}
+
+    \textbf{Rodada 2: o que é possível}
+    \begin{minted}{text}
+Quero um jogo de toque para crianças. O que o Godot já traz pronto
+para isso? O que é difícil ou não dá para fazer na web?
+    \end{minted}
+
+    \textbf{Rodada 3: ver funcionando}
+    \begin{minted}{text}
+Você citou Tween. O que é isso? Mostre com o menor exemplo possível:
+um balão que sobe e estoura ao toque. Diga como eu rodo.
+    \end{minted}
+
+    \textbf{Rodada 4: aprofundar}
+    \begin{minted}{text}
+Funcionou, mas o balão sobe igual toda vez. Que opções eu tenho para
+variar o movimento? Compare antes de mudar o código.
+    \end{minted}
+\end{frame}
+
+\begin{frame}{Explorar: o vocabulário que aparece}
+    \centering
+    \small
+    \begin{tabular}{lp{7.6cm}}
+        \toprule
+        \textbf{Termo} & \textbf{O que é} \\
+        \midrule
+        Nó (\textit{node}) & Peça básica: imagem, botão, som, temporizador \\
+        \addlinespace
+        Cena & Árvore de nós salva em arquivo; uma cena pode conter outras \\
+        \addlinespace
+        Script & Código em GDScript ligado a um nó \\
+        \addlinespace
+        Sinal & Aviso de um evento, como ``botão pressionado'' \\
+        \addlinespace
+        Recurso & Dado reutilizável: imagem, tema, definição de um jogo \\
+        \addlinespace
+        \textit{Tween} & Anima uma propriedade ao longo do tempo \\
+        \bottomrule
+    \end{tabular}
+
+    \espaco
+    \raggedright
+    \begin{exemplo}
+        ``Mostre onde cada um desses termos aparece no jogo da memória.''\\
+        Conceitos ficam mais claros no \textbf{seu} projeto do que na teoria.
+    \end{exemplo}
+\end{frame}
+
+\begin{frame}{Explorar: confira o que o agente diz}
+    \begin{itemize}
+        \item \textbf{Informe a versão}: exemplos de Godot 3 não funcionam sem
+              ajustes no Godot 4
+        \item \textbf{Peça a fonte}: ``Aponte a página da documentação oficial
+              que confirma isso''
+        \item \textbf{Prefira ver a acreditar}: um exemplo que roda vale mais que
+              uma explicação convincente
+        \item \textbf{Teste seu entendimento}: explique com suas palavras e peça
+              correções
+    \end{itemize}
+
+    \espaco
+    \begin{block}{Quando parar de explorar}
+        Quando você souber dizer o que quer e como verificar. Peça para registrar
+        as conclusões e comece uma conversa nova para implementar.
+    \end{block}
+
+    \espaco
+    {\footnotesize Documentação oficial: \url{https://docs.godotengine.org}}
+\end{frame}
+
+% =========================================================
+\section{Godot pela linha de comando}
+% =========================================================
+
+\begin{frame}{Godot: por que combina com agentes}
+    \begin{itemize}
+        \item Cenas (\texttt{.tscn}), recursos (\texttt{.tres}) e scripts
+              (\texttt{.gd}) são \textbf{arquivos de texto}: o agente lê, edita e
+              o git mostra as diferenças
+        \item O mesmo executável abre o editor, roda o jogo, testa e exporta
+        \item \texttt{-{}-headless} dispensa janela: funciona em servidor e
+              dentro do agente
+    \end{itemize}
+
+    \espaco
+    \centering
+    \resizebox{0.95\textwidth}{!}{%
+    \begin{tikzpicture}
+        \node[caixa=CorCinza] (src) {Projeto\\\texttt{.gd .tscn .svg}};
+        \node[caixa=CorAzul, right=1.7cm of src] (imp) {Recursos\\importados};
+        \node[caixa=CorVerde, above right=0.1cm and 3cm of imp] (tst) {Testes\\passou / falhou};
+        \node[caixa=CorLaranja, below right=0.1cm and 3cm of imp] (web) {Site\\\texttt{.html .wasm .pck}};
+        \draw[seta] (src) -- node[rotulo, above] {\texttt{-{}-import}} (imp);
+        \draw[seta=CorVerde] (imp.north) |- node[rotulo, pos=0.75, above] {cena de testes} (tst.west);
+        \draw[seta=CorLaranja] (imp.south) |- node[rotulo, pos=0.75, below] {\texttt{-{}-export-release}} (web.west);
+    \end{tikzpicture}}
+\end{frame}
+
+\begin{frame}[fragile]{Godot: comandos do dia a dia}
+    \begin{minted}{bash}
+# importa imagens e textos (após clonar ou adicionar arquivos)
+godot --headless --path . --import
+
+# joga
+godot --path .
+
+# abre o editor visual
+godot --path . --editor
+
+# roda a cena de testes
+godot --headless --path . res://tests/run_tests.tscn
+
+# exporta a versão web, usando a configuração chamada "Web"
+mkdir -p build/web
+godot --headless --path . --export-release "Web" build/web/index.html
+    \end{minted}
+
+    \begin{itemize}
+        \item \texttt{-{}-path .} indica a pasta que contém o \texttt{project.godot}
+        \item Exportar exige os \textit{export templates} da \textbf{mesma versão}
+              do Godot
+        \item A configuração ``Web'' fica em \texttt{export\_presets.cfg}
+    \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Godot: testes que o agente entende}
+    \texttt{tests/run\_tests.gd} (resumido)
+    \begin{minted}{gdscript}
+func _ready() -> void:
+    _test_registry()
+    _test_memory_rules()
+    await _test_balloons_playthrough()
+    print("%d checks, %d failed" % [_checks, _failures])
+    get_tree().quit(1 if _failures else 0)
+
+func _check(condition: bool, message: String) -> void:
+    _checks += 1
+    if not condition:
+        _failures += 1
+        printerr("FAILED: " + message)
+    \end{minted}
+
+    \begin{itemize}
+        \item \textbf{Código de saída}: 0 é sucesso, 1 é falha. É a convenção das
+              ferramentas de terminal
+        \item \textbf{Mensagem clara}: diz ao agente o que corrigir
+        \item \texttt{await}: alguns testes jogam uma partida
+    \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Godot: verificação visual}
+    \begin{columns}[c]
+        \column{0.62\textwidth}
+        Teste de lógica não percebe um botão fora da tela.
+
+        \begin{minted}{bash}
+uv run tools/web_check.py
+        \end{minted}
+
+        \begin{enumerate}
+            \item Abre a versão web em um Chromium sem janela
+            \item Clica pelos jogos, em retrato e paisagem
+            \item Salva capturas em \texttt{build/web\_check/}
+            \item Falha se o navegador registrar erros
+        \end{enumerate}
+
+        \espaco
+        O agente então \textbf{abre as imagens} e confere o resultado.
+
+        \column{0.32\textwidth}
+        \centering
+        \includegraphics[height=0.68\textheight]{jogo_godot_com_agentes_figs/jogo_memoria.png}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Godot: arquitetura que facilita o próximo pedido}
+    \centering
+    \resizebox{0.9\textwidth}{!}{%
+    \begin{tikzpicture}
+        \node[caixa=CorAzul] (hub) {\texttt{hub/}\\tela inicial};
+        \node[caixa=CorLaranja, right=1.8cm of hub] (reg) {\texttt{core/}\\registro de jogos};
+        \node[caixa=CorVerde, right=1.8cm of reg] (jogos) {\texttt{games/}\\uma pasta por jogo};
+        \draw[seta] (hub) -- node[rotulo, above] {consulta} (reg);
+        \draw[seta] (reg) -- node[rotulo, above] {lista} (jogos);
+    \end{tikzpicture}}
+
+    \espaco
+    \raggedright
+    \begin{itemize}
+        \item A tela inicial \textbf{nunca} cita um jogo específico
+        \item Jogo novo = pasta nova, título traduzido e uma linha no registro
+        \item O passo a passo está em \texttt{docs/ADDING\_A\_GAME.md}, e o
+              \texttt{AGENTS.md} manda o agente ler antes de começar
+    \end{itemize}
+
+    \espaco
+    \begin{exemplo}
+        ``Crie um jogo de estourar balões.'' O pedido fica curto porque as regras
+        já estão escritas no projeto.
+    \end{exemplo}
+\end{frame}
+
+% =========================================================
+\section{Imagens com flux pela linha de comando}
+% =========================================================
+
+\begin{frame}{Flux: gerar imagens no próprio computador}
+    \begin{columns}[c]
+        \column{0.55\textwidth}
+        \textbf{FLUX.2 klein 4B}: modelo que gera e modifica imagens a partir de texto.
+
+        \espaco
+        \begin{itemize}
+            \item Roda na \textbf{placa de vídeo local}
+            \item É executado no terminal, com o \texttt{sd-cli}
+            \item As quatro figuras do quebra-cabeça foram geradas com esse modelo
+        \end{itemize}
+
+        \espaco
+        \begin{block}{Divisão de trabalho}
+            O Claude escreve a descrição e chama o comando. O
+            \textbf{FLUX} desenha. O Claude abre a imagem e avalia.
+        \end{block}
+
+        \column{0.4\textwidth}
+        \colimage{jogo_godot_com_agentes_figs/flux_banho.jpg}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Flux: como o texto vira imagem}
+    São \textbf{três modelos}, usados em sequência:
+
+    \espaco
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}
+        \node[caixa=CorAmarelo, minimum width=2.2cm] (txt) {Descrição\\em texto};
+        \node[caixa=CorAzul, right=0.8cm of txt] (llm) {\textbf{Qwen3 4B}\\codifica o texto};
+        \node[caixa=CorLaranja, right=1.7cm of llm] (dif) {\textbf{FLUX.2 klein}\\remove o ruído};
+        \node[caixa=CorVerde, right=1.7cm of dif] (vae) {\textbf{VAE}\\decodifica};
+        \node[caixa=CorAmarelo, minimum width=2.2cm, right=0.8cm of vae] (img) {Imagem\\em pixels};
+        \node[caixa=CorCinza, below=1cm of dif] (seed) {Ruído aleatório\\(\textit{seed})};
+        \draw[seta] (txt) -- (llm);
+        \draw[seta] (llm) -- node[rotulo, above] {números} (dif);
+        \draw[seta] (dif) -- node[rotulo, above] {imagem\\compacta} (vae);
+        \draw[seta] (vae) -- (img);
+        \draw[seta] (seed) -- (dif);
+        \draw[seta=CorVermelho] (dif.60) to[out=70, in=110, looseness=4] node[rotulo, above] {4 passos} (dif.120);
+    \end{tikzpicture}}
+
+    \espaco
+    \raggedright
+    \begin{itemize}
+        \item O modelo aprendeu, no treino, a \textbf{retirar ruído} de imagens
+        \item Para gerar, ele parte só de ruído, e o texto indica a direção
+        \item O trabalho é feito em uma versão \textbf{compacta} da imagem
+              (espaço latente), o que economiza memória e tempo
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Flux: os quatro passos de uma geração}
+    \centering
+    \begin{tabular}{@{}c@{\hspace{0.15cm}}c@{\hspace{0.15cm}}c@{\hspace{0.15cm}}c@{}}
+        \includegraphics[width=0.235\textwidth]{jogo_godot_com_agentes_figs/flux_passo_1.jpg} &
+        \includegraphics[width=0.235\textwidth]{jogo_godot_com_agentes_figs/flux_passo_2.jpg} &
+        \includegraphics[width=0.235\textwidth]{jogo_godot_com_agentes_figs/flux_passo_3.jpg} &
+        \includegraphics[width=0.235\textwidth]{jogo_godot_com_agentes_figs/flux_passo_4.jpg} \\
+        \footnotesize Passo 1 & \footnotesize Passo 2 & \footnotesize Passo 3 & \footnotesize Passo 4
+    \end{tabular}
+
+    \espaco
+    \raggedright
+    Cada quadro é a \textbf{previsão da imagem final} naquele passo: primeiro a
+    composição e as cores, depois os contornos e os detalhes.
+
+    \espaco
+    \begin{alertblock}{Olhe o mapa com atenção}
+        Falta a América do Norte. O modelo produz algo que \textbf{parece} um mapa,
+        sem consultar nenhum dado. Não use imagem gerada como informação geográfica.
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}{Flux: os arquivos dos modelos}
+    \centering
+    \small
+    \begin{tabular}{llr}
+        \toprule
+        \textbf{Arquivo} & \textbf{Papel} & \textbf{Tamanho} \\
+        \midrule
+        \texttt{Qwen3-4B-Q4\_K\_M.gguf} & Codifica o texto & 2,5 GB \\
+        \addlinespace
+        \texttt{flux-2-klein-4b-Q4\_K\_M.gguf} & Remove o ruído & 2,6 GB \\
+        \addlinespace
+        \texttt{flux2-vae.safetensors} & Converte em pixels & 0,2 GB \\
+        \bottomrule
+    \end{tabular}
+
+    \espaco
+    \raggedright
+    \begin{itemize}
+        \item \textbf{4B}: cerca de 4 bilhões de parâmetros
+        \item \textbf{Q4}: pesos \textbf{quantizados} em cerca de 4 bits. O arquivo
+              encolhe, com pequena perda de qualidade
+        \item \textbf{GGUF}: formato que guarda modelos quantizados em um só arquivo
+    \end{itemize}
+
+    \espaco
+    \begin{block}{Cabe em um notebook}
+        Com a quantização, tudo roda em uma placa de vídeo de \textbf{6 GB}
+        (RTX 3050).
+    \end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Flux: gerando com o \texttt{sd-cli}}
+    O \texttt{sd-cli} é o programa de terminal do projeto aberto
+    \textbf{stable-diffusion.cpp}.
+
+    \begin{minted}{bash}
+sd-cli \
+  --diffusion-model models/flux-2-klein-4b-Q4_K_M.gguf \
+  --llm models/Qwen3-4B-Q4_K_M.gguf \
+  --vae models/flux2-vae.safetensors \
+  --steps 4 --cfg-scale 1.0 --offload-to-cpu --vae-tiling \
+  -W 768 -H 768 -s 7 \
+  -p "orange cat explorer holding a paper map, thick dark outlines" \
+  -o gato.png
+    \end{minted}
+
+    \footnotesize
+    \begin{itemize}
+        \item \texttt{-p} e \texttt{-o}: descrição e arquivo de saída;
+              \texttt{-W} e \texttt{-H}: largura e altura
+        \item \texttt{-s} (\textit{seed}): define o ruído inicial. Mude para obter outra versão
+        \item \texttt{-r imagem.png}: usa uma imagem como referência de estilo ou personagem
+        \item \texttt{-{}-steps 4} e \texttt{-{}-cfg-scale 1.0}: valores para os quais este
+              modelo foi feito
+        \item \texttt{-{}-offload-to-cpu} e \texttt{-{}-vae-tiling}: economizam memória de vídeo
+        \item Menos de 1 minuto por imagem nesta placa. Rode \textbf{uma por vez}
+    \end{itemize}
+
+    {\scriptsize \url{https://github.com/leejet/stable-diffusion.cpp}}
+\end{frame}
+
+\begin{frame}[fragile]{Flux: como o Claude descobre o comando}
+    Uma \textbf{skill} apresenta a ferramenta ao agente.
+
+    \espaco
+    Cabeçalho do \texttt{SKILL.md} (traduzido e resumido)
+    \begin{minted}{yaml}
+---
+name: flux
+description: Gera ou reestiliza imagens localmente com o FLUX.2
+  klein 4B. Use quando o usuário pedir ilustração, ícone, textura ou
+  arte de jogo, ou uma nova versão de uma imagem existente. Não use
+  para gráficos, diagramas, SVG ou quadros de animação.
+---
+    \end{minted}
+
+    \espaco
+    \begin{itemize}
+        \item A descrição diz quando usar e \textbf{quando não usar}
+        \item O corpo traz o comando e as regras: uma geração por vez, abrir cada
+              imagem e não sobrescrever as anteriores
+        \item Em \texttt{\textasciitilde/.claude/skills/}, a skill vale para todos os seus
+              projetos
+        \item A mesma receita serve para \texttt{gdal}, \texttt{ffmpeg} ou um
+              script seu
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Flux: do pedido ao jogo}
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[etapa/.style={minimum width=2.7cm}]
+        \node[caixa=CorAmarelo, etapa] (a) {\passo{1} Descrever\\cena e estilo};
+        \node[caixa=CorLaranja, etapa, right=0.8cm of a] (b) {\passo{2} Gerar\\com \texttt{sd-cli}};
+        \node[caixa=CorAzul, etapa, right=0.8cm of b] (c) {\passo{3} Olhar\\a imagem};
+        \node[caixa=CorVerde, etapa, right=0.8cm of c] (d) {\passo{4} Salvar em\\\texttt{pictures/}};
+        \draw[seta] (a) -- (b);
+        \draw[seta] (b) -- (c);
+        \draw[seta] (c) -- (d);
+        \draw[seta=CorVermelho] (c.south) -- ++(0,-0.5) -| node[rotulo, pos=0.25, below] {ajustar a descrição} (a.south);
+    \end{tikzpicture}}
+
+    \espaco
+    \raggedright
+    \begin{exemplo}
+        ``Gere uma figura quadrada para o quebra-cabeça: um elefante tomando banho
+        de banheira e um sapo com a toalha. Contornos escuros, cores vivas e algo
+        diferente em cada canto. Mostre a imagem antes de adicionar ao jogo.''
+    \end{exemplo}
+
+    Por que ``algo diferente em cada canto''? Para as peças serem fáceis de
+    distinguir. O requisito vem do \textbf{jogo}, não da estética.
+\end{frame}
+
+\begin{frame}{Flux: quando usar e quando não usar}
+    \begin{columns}[T]
+        \column{0.48\textwidth}
+        \textbf{Imagem gerada}
+        \begin{itemize}
+            \item Cenas ricas em detalhes
+            \item Ilustrações únicas
+            \item No projeto: figuras do quebra-cabeça, em JPG de 768$\times$768
+        \end{itemize}
+
+        \column{0.48\textwidth}
+        \textbf{SVG escrito pelo agente}
+        \begin{itemize}
+            \item Ícones e personagens simples
+            \item Nítido em qualquer tamanho
+            \item No projeto: animais e botões
+        \end{itemize}
+    \end{columns}
+
+    \espaco
+    \textbf{Cuidados}
+    \begin{itemize}
+        \item Para manter o estilo, repita a \textbf{mesma referência} e as mesmas palavras
+        \item Evite animação quadro a quadro: o personagem muda a cada imagem.
+              Anime \textbf{uma} imagem no Godot, com \textit{Tween}
+        \item Registre origem e licença de cada imagem
+        \item Confira os detalhes: mãos e textos podem sair errados
+    \end{itemize}
+\end{frame}
+
+% =========================================================
+\section{Deploy no GitHub Pages}
+% =========================================================
+
+\begin{frame}{Deploy: o que é o GitHub Pages}
+    Hospedagem de \textbf{sites estáticos} a partir de um repositório do GitHub.
+
+    \espaco
+    \centering
+    \resizebox{0.95\textwidth}{!}{%
+    \begin{tikzpicture}
+        \node[caixa=CorAzul] (main) {Branch \texttt{main}\\código-fonte};
+        \node[caixa=CorLaranja, right=2.8cm of main] (gh) {Branch \texttt{gh-pages}\\site exportado};
+        \node[caixa=CorVerde, right=2.2cm of gh] (site) {GitHub Pages\\\texttt{github.io}};
+        \draw[seta] (main) -- node[rotulo, above] {\texttt{build\_pages.py}} (gh);
+        \draw[seta] (gh) -- node[rotulo, above] {\texttt{git push}} (site);
+    \end{tikzpicture}}
+
+    \espaco
+    \raggedright
+    \begin{itemize}
+        \item O jogo exportado é estático: HTML, JavaScript, WebAssembly e um pacote de dados
+        \item \texttt{main} guarda os fontes; \texttt{gh-pages}, só o resultado
+        \item O arquivo \texttt{.nojekyll} pede ao GitHub para servir tudo como está
+    \end{itemize}
+
+    \begin{alertblock}{Armadilha}
+        Os docs sumiram? Você pode estar na \texttt{gh-pages}. Volte com
+        \texttt{git switch main}.
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}[fragile]{Deploy: gerar e publicar}
+    \begin{minted}{bash}
+uv run tools/build_pages.py    # importa, testa, exporta e faz o commit
+git push origin main gh-pages  # publica
+    \end{minted}
+
+    \textbf{O que o script garante:}
+    \begin{itemize}
+        \item Só roda com \textbf{tudo commitado}: o site corresponde a uma versão conhecida
+        \item Se um teste falha, \textbf{o site não é gerado}
+        \item A mensagem cita a origem: \texttt{Web build of c6a7889}
+        \item Você continua na \texttt{main}: a outra branch é escrita sem trocar os arquivos
+    \end{itemize}
+
+    \espaco
+    \textbf{Configuração, uma única vez} (após o primeiro push):
+    \begin{enumerate}
+        \item No repositório: \textbf{Settings} $\rightarrow$ \textbf{Pages}
+        \item \textbf{Deploy from a branch}
+        \item Selecionar \texttt{gh-pages} e \texttt{/ (root)}
+    \end{enumerate}
+\end{frame}
+
+\begin{frame}{Deploy: detalhes do Godot na web}
+    \begin{itemize}
+        \item \textbf{Sem threads}: a versão com threads exige cabeçalhos HTTP que o
+              GitHub Pages não permite configurar. O projeto exporta com
+              \texttt{thread\_support=false}
+        \item \textbf{PWA}: pode ser instalado pelo navegador, com
+              ``Adicionar à tela inicial''
+        \item \textbf{Offline}: um \textit{service worker} guarda os arquivos após a
+              primeira visita
+        \item \textbf{Tamanho}: só o \texttt{index.wasm} tem cerca de 40~MB antes da compressão
+    \end{itemize}
+
+    \espaco
+    \begin{block}{Qual versão está no ar?}
+        A tela inicial mostra a data e o commit usado. Com cache e uso offline,
+        isso ajuda a separar ``não publicou'' de ``o navegador ainda não atualizou''.
+    \end{block}
+\end{frame}
+
+\begin{frame}{Deploy: script local ou GitHub Actions?}
+    \centering
+    \small
+    \begin{tabular}{lll}
+        \toprule
+        & \textbf{Script local} & \textbf{GitHub Actions} \\
+        \midrule
+        Onde compila & No seu computador & Em servidor do GitHub \\
+        \addlinespace
+        Quando publica & No seu \texttt{git push} & Automático, a cada push \\
+        \addlinespace
+        Preparação & Usa o Godot já instalado & Instala o Godot no servidor \\
+        \addlinespace
+        Melhor para & Uma pessoa, começo rápido & Equipe \\
+        \bottomrule
+    \end{tabular}
+
+    \espaco\espaco
+    \raggedright
+    O projeto usa o \textbf{script local}. Como tudo já funciona por linha de
+    comando, migrar depois significa rodar os mesmos comandos em outro lugar.
+\end{frame}
+
+% =========================================================
+\section{Resumo e exercício}
+% =========================================================
+
+\begin{frame}{Resumo}
+    \begin{itemize}
+        \item \textbf{Linha de comando} é a integração: \texttt{godot},
+              \texttt{sd-cli}, \texttt{git} e \texttt{uv}
+        \item \textbf{Não conhece a ferramenta?} Pergunte, teste em pequeno e
+              pergunte de novo
+        \item \textbf{\texttt{AGENTS.md}} ensina o processo; \textbf{skills} apresentam ferramentas
+        \item \textbf{Decisões} registram escolha, motivo e alternativa;
+              o \textbf{roadmap} avança junto com o código
+        \item \textbf{Testes e capturas} permitem ao agente conferir o próprio trabalho
+        \item \textbf{Publicar} é um comando, mas a decisão é sua
+    \end{itemize}
+
+    \espaco
+    \begin{block}{Vale também para a cartografia}
+        Troque \texttt{godot} por \texttt{qgis\_process} ou \texttt{ogr2ogr}:
+        documentação, verificação e deploy seguem a mesma lógica.
+    \end{block}
+\end{frame}
+
+\begin{frame}{Exercício: seu minijogo no ar}
+    \begin{enumerate}
+        \item Explore o Godot com o agente, em pelo menos \textbf{três rodadas} de perguntas
+        \item Peça uma documentação básica com decisões e roadmap, \textbf{ainda sem
+              código}, e registre uma decisão com motivo e alternativa
+        \item Peça um jogo de \textbf{uma tela}: tocar no estado certo do
+              mapa do Brasil
+        \item Exija um teste que rode com \texttt{-{}-headless} e termine com código 0 ou 1
+        \item Exporte para web e publique no GitHub Pages
+    \end{enumerate}
+
+    \espaco
+    \textbf{Entregue:} o link do jogo, o link do repositório e um parágrafo sobre
+    algo que o agente \textbf{supôs errado} e como você percebeu.
+
+    \begin{block}{Desafio extra}
+        Escreva uma skill para uma ferramenta de linha de comando que você já usa.
+    \end{block}
+\end{frame}
+
+\end{document}
