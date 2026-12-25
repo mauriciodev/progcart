@@ -23,6 +23,7 @@ Professor: Maurício C. M. de Paulo - D.Sc.
 - [Aula 10 Geopandas com cadernos Jupyter com e Leafmap](aulas/geopandas_jupyter_leafmap.pdf) (ok)
 - [Laboratório de Geopandas e Leafmap](https://colab.research.google.com/github/mauriciodev/progcart/blob/main/aulas/jupyter/geopandas_jupyter_leafmap.ipynb)
 - [Aula 11 Interfaces web rápidas](aulas/interfaces_web_rapidas.pdf) (ok)
+- [Aula Extra Estudo de caso: um jogo em Godot com Claude Code](aulas/jogo_godot_com_agentes.pdf) (ok)
 - [Laboratório de IPyWidgets](https://colab.research.google.com/github/mauriciodev/progcart/blob/main/aulas/jupyter/widgets.ipynb) 
 - [Projeto 2](https://github.com/mauriciodev/progcart/raw/refs/heads/main/projeto_2_geopandas/docs/projeto2.pptx): Desenvolver um aplicativo web que baixa os dados de um determinado endereço, mostra a tabela de atributos e um mapa.
 
