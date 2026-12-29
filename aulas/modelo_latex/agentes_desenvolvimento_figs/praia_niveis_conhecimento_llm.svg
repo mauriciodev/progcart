@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" font-family="DejaVu Sans, Arial, sans-serif">
+<title>Níveis de profundidade de conhecimento em programação com LLM</title>
+<defs>
+<linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3f7"/><stop offset="1" stop-color="#f2fafd"/></linearGradient>
+<linearGradient id="mar" gradientUnits="userSpaceOnUse" x1="0" y1="350" x2="0" y2="830"><stop offset="0" stop-color="#7fd0e6"/><stop offset=".45" stop-color="#2f8fc0"/><stop offset="1" stop-color="#0d3b66"/></linearGradient>
+<linearGradient id="areia" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dfa6"/><stop offset="1" stop-color="#cfa562"/></linearGradient>
+<linearGradient id="eixo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd0e6"/><stop offset="1" stop-color="#0d3b66"/></linearGradient>
+<clipPath id="cena"><rect x="210" y="20" width="1370" height="860" rx="14"/></clipPath>
+</defs>
+<rect width="1600" height="900" fill="#fff"/>
+<g clip-path="url(#cena)">
+ <rect x="210" y="20" width="1370" height="860" fill="url(#ceu)"/>
+ <circle cx="1490" cy="190" r="42" fill="#ffd75e"/>
+ <g fill="#fff" opacity=".9"><ellipse cx="560" cy="165" rx="55" ry="17"/><ellipse cx="590" cy="152" rx="32" ry="19"/><ellipse cx="1190" cy="185" rx="60" ry="17"/><ellipse cx="1165" cy="171" rx="32" ry="19"/></g>
+ <!-- mar -->
+ <path id="agua" d="M340,360 Q375,355 410,360 T480,360 T560,360 Q600,350 640,360 T720,360 T800,360 Q845,338 890,358 Q925,372 960,352 Q1010,342 1060,364 Q1095,374 1135,352 Q1180,330 1225,356 Q1265,372 1305,354 Q1350,336 1395,356 Q1440,372 1485,354 Q1530,338 1580,356 L1580,880 L340,880 Z" fill="url(#mar)"/>
+ <!-- areia -->
+ <path d="M210,268 C270,285 330,345 400,385 C500,432 600,470 700,490 C850,520 930,640 1030,690 C1150,750 1280,795 1580,825 L1580,880 L210,880 Z" fill="url(#areia)" stroke="#b98d4b" stroke-width="3"/>
+ <g fill="#b98d4b" opacity=".6"><circle cx="300" cy="420" r="3"/><circle cx="360" cy="560" r="3"/><circle cx="480" cy="640" r="3"/><circle cx="600" cy="560" r="3"/><circle cx="730" cy="720" r="3"/><circle cx="850" cy="640" r="3"/><circle cx="900" cy="800" r="3"/><circle cx="560" cy="780" r="3"/><circle cx="1090" cy="800" r="3"/><circle cx="280" cy="740" r="3"/></g>
+ <!-- linhas de profundidade -->
+ <g stroke-width="2.5" stroke-dasharray="9 8"><path d="M210,428H486M210,572H868M210,690H1030" stroke="#7a5a28" opacity=".75"/><path d="M490,428H602M872,572H898M1034,690H1222" stroke="#fff" opacity=".7"/></g>
+ <!-- plantas e peixes -->
+ <g fill="none" stroke="#2f8f5b" stroke-width="7" stroke-linecap="round"><path d="M1500,818q-14,-28 0,-52t0,-48M1520,820q14,-24 0,-44t4,-38M1180,763q-10,-20 0,-38t0,-30"/></g>
+ <g fill="#ffb347"><path d="M1490,470q26,-22 52,0q-26,22 -52,0l-18,-13v26z"/><path d="M1190,440q20,-17 40,0q-20,17 -40,0l-14,-10v20z" fill="#f77f6e"/></g><circle cx="1530" cy="467" r="3"/><circle cx="1222" cy="437" r="2.5"/>
+
+ <!-- água na frente -->
+ <path d="M340,360 Q375,355 410,360 T480,360 T560,360 Q600,350 640,360 T720,360 T800,360 Q845,338 890,358 Q925,372 960,352 Q1010,342 1060,364 Q1095,374 1135,352 Q1180,330 1225,356 Q1265,372 1305,354 Q1350,336 1395,356 Q1440,372 1485,354 Q1530,338 1580,356 L1580,825 C1280,795 1150,750 1030,690 C930,640 850,520 700,490 C600,470 500,432 400,385 Q370,370 340,360Z" fill="#3aa0cc" opacity=".3"/>
+ <path d="M340,360 Q375,355 410,360 T480,360 T560,360 Q600,350 640,360 T720,360 T800,360 Q845,338 890,358 Q925,372 960,352 Q1010,342 1060,364 Q1095,374 1135,352 Q1180,330 1225,356 Q1265,372 1305,354 Q1350,336 1395,356 Q1440,372 1485,354 Q1530,338 1580,356" fill="none" stroke="#fff" stroke-width="5" opacity=".9"/>
+ <g transform="translate(24,0)">
+ <!-- USUÁRIO: bebê na boia -->
+ <path d="M398,350A78,24 0 0 1 554,350" fill="none" stroke="#e0508a" stroke-width="22"/>
+ <g transform="translate(75,-8)">
+ <!-- BEBÊ: pés em y=386 -->
+ <g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M389,345V378M413,345V384" stroke="#f0b98d" stroke-width="17"/>
+  <path d="M382,304L356,282M420,304L446,282" stroke="#f0b98d" stroke-width="13"/>
+  <ellipse cx="401" cy="314" rx="25" ry="29" fill="#f0b98d"/>
+  <path d="M373,325H429Q430,357 401,359Q372,357 373,325Z" fill="#fff" stroke="#c9d3da" stroke-width="2"/>
+  <circle cx="401" cy="262" r="33" fill="#f0b98d"/><circle cx="368" cy="265" r="7" fill="#f0b98d"/><circle cx="434" cy="265" r="7" fill="#f0b98d"/>
+  <path d="M396,231q8,-14 16,-4q-6,-2 -7,6" fill="none" stroke="#6b4226" stroke-width="5"/>
+  <circle cx="390" cy="260" r="4"/><circle cx="412" cy="260" r="4"/><path d="M391,273q10,11 20,0" fill="none" stroke="#a5452f" stroke-width="3.5"/>
+  <circle cx="380" cy="271" r="5" fill="#f28e7c" opacity=".6"/><circle cx="422" cy="271" r="5" fill="#f28e7c" opacity=".6"/>
+ </g>
+ </g>
+ <path d="M398,350A78,24 0 0 0 554,350" fill="none" stroke="#ff6fa5" stroke-width="28" stroke-linecap="round"/>
+ <text x="476" y="382" text-anchor="middle" font-size="21" font-weight="bold" fill="#fff">LLM</text>
+
+ </g>
+ <!-- PROGRAMADORA: snorkel e propulsor -->
+ <g transform="translate(32,-8)" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M668,424L618,414M668,434L616,440" stroke="#8d5a3a" stroke-width="14"/>
+  <path d="M622,404L572,392L574,422L620,424ZM620,432L572,438L578,464L622,450Z" fill="#f6c445" stroke="#b98a12" stroke-width="2.500"/>
+  <path d="M662,414Q720,402 764,412L764,440Q716,452 662,442Z" fill="#8d5a3a"/><path d="M654,414Q700,403 744,408L744,444Q700,450 654,442Z" fill="#c2185b"/>
+  <path d="M752,432L796,452L842,440" fill="none" stroke="#7d4e31" stroke-width="12"/>
+  <path d="M768,398Q738,384 722,398Q742,400 764,412Z" fill="#241208"/>
+  <circle cx="788" cy="414" r="25" fill="#8d5a3a"/><path d="M763,420Q758,388 790,388Q804,389 809,399Q785,394 778,420Z" fill="#241208"/>
+  <path d="M770,411H794" stroke="#222" stroke-width="5"/><rect x="793" y="401" width="21" height="20" rx="6" fill="#bfefff" stroke="#222" stroke-width="4"/>
+  <path d="M810,431Q798,438 787,428L779,372L770,326" fill="none" stroke="#ff6b35" stroke-width="7"/>
+  <path d="M836,424H890Q914,440 890,456H836Q826,440 836,424Z" fill="#c46a14" stroke="#7c420a" stroke-width="2.500"/>
+  <text x="866" y="447" text-anchor="middle" font-size="19" font-weight="bold" fill="#fff">LLM</text>
+ </g>
+ <!-- ENGENHEIRO: o garoto, agora com cilindro -->
+ <g transform="translate(1062,566) rotate(9)" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M-55,-4L-108,-16M-55,8L-110,20" stroke="#1f2d3d" stroke-width="17"/>
+  <path d="M-102,-26L-160,-46L-150,-10L-104,-8ZM-104,12L-158,14L-160,46L-106,30Z" fill="#e4572e" stroke="#8f2f14" stroke-width="2.500"/>
+  <path d="M-62,-17Q0,-28 52,-16L52,18Q0,30 -62,18Z" fill="#1f2d3d"/><path d="M-50,18Q0,28 50,16" fill="none" stroke="#2f78b5" stroke-width="5"/>
+  <rect x="-44" y="-56" width="88" height="34" rx="16" fill="#f0c419" stroke="#9a7a00" stroke-width="2.500"/><path d="M44,-39H56" stroke="#555" stroke-width="8"/>
+  <text x="0" y="-32" text-anchor="middle" font-size="20" font-weight="bold" fill="#234">LLM</text>
+  <path d="M-20,-22V20M24,-22V20" stroke="#8b98a5" stroke-width="5"/>
+  <path d="M42,10L84,40L124,34" fill="none" stroke="#1f2d3d" stroke-width="14"/><circle cx="128" cy="33" r="8" fill="#b97a4b"/>
+  <circle cx="80" cy="-4" r="27" fill="#b97a4b"/><path d="M54,0Q50,-32 82,-31Q96,-30 101,-21Q76,-24 70,2Z" fill="#2b1a10"/>
+  <path d="M60,-8H86" stroke="#222" stroke-width="5"/><rect x="85" y="-19" width="22" height="21" rx="6" fill="#bfefff" stroke="#222" stroke-width="4"/>
+  <path d="M56,-40Q112,-58 122,-20Q124,8 104,14" fill="none" stroke="#333" stroke-width="5"/><rect x="92" y="6" width="17" height="14" rx="5" fill="#333"/>
+ </g>
+ <g fill="none" stroke="#e8f8ff" stroke-width="3"><circle cx="1200" cy="530" r="8"/><circle cx="1212" cy="500" r="6"/><circle cx="1196" cy="473" r="9"/></g>
+ <!-- PESQUISADOR: submarino -->
+ <g transform="translate(1370,690)" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M112,6L330,-60V110Z" fill="#fff3b0" opacity=".28"/>
+  <path d="M-118,0H-138" stroke="#555" stroke-width="9"/><path d="M-138,-4Q-154,-34 -140,-38Q-128,-30 -138,-4ZM-138,4Q-154,34 -140,38Q-128,30 -138,4Z" fill="#8b98a5" stroke="#556" stroke-width="2"/>
+  <path d="M-92,-30L-122,-62H-84L-62,-40ZM-92,30L-122,58H-84L-62,40Z" fill="#5a3a8c"/>
+  <path d="M-34,-48L-26,-90H34L42,-48Z" fill="#8d63c7" stroke="#4a2f75" stroke-width="3"/><path d="M8,-90V-124H30" fill="none" stroke="#4a2f75" stroke-width="8"/>
+  <ellipse rx="122" ry="56" fill="#8d63c7" stroke="#4a2f75" stroke-width="3"/><path d="M-116,17Q0,42 116,17Q90,56 0,56Q-90,56 -116,17Z" fill="#5a3a8c" opacity=".75"/>
+  <circle cx="58" cy="-6" r="35" fill="#d8f4ff" stroke="#f0c419" stroke-width="7"/>
+  <circle cx="58" cy="2" r="20" fill="#d9a077"/><path d="M38,0Q36,-21 60,-20Q80,-19 78,0Q68,-10 38,0Z" fill="#3b2314"/>
+  <circle cx="53" cy="4" r="2.500"/><circle cx="67" cy="4" r="2.500"/><path d="M54,12q6,5 12,0" fill="none" stroke="#7a3b22" stroke-width="2.500"/>
+  <text x="-42" y="9" text-anchor="middle" font-size="36" font-weight="bold" fill="#fff">LLM</text>
+ </g>
+ <g fill="none" stroke="#e8f8ff" stroke-width="3"><circle cx="1212" cy="655" r="7"/><circle cx="1198" cy="628" r="5"/><circle cx="1210" cy="602" r="8"/></g>
+</g>
+<!-- rótulos -->
+<g stroke="#445" stroke-width="2" stroke-dasharray="4 5"><path d="M500,116V212M752,116V350M1065,116V350M1370,116V338"/><path d="M752,362V392M1065,366V505M1370,342V560" stroke="#fff"/></g>
+<g font-size="22" font-weight="bold" text-anchor="middle" fill="#fff">
+ <rect x="387" y="40" width="226" height="76" rx="26" fill="#3f8f5f"/><text x="500" y="72">Usuário</text><text x="500" y="101">de LLM</text>
+ <rect x="639" y="40" width="226" height="76" rx="26" fill="#c46a14"/><text x="752" y="72">Programador</text><text x="752" y="101">com LLM</text>
+ <rect x="897" y="40" width="336" height="76" rx="26" fill="#2f78b5"/><text x="1065" y="72">Engenheiro de software</text><text x="1065" y="101">com LLM</text>
+ <rect x="1257" y="40" width="226" height="76" rx="26" fill="#7049a8"/><text x="1370" y="72">Pesquisador</text><text x="1370" y="101">com LLM</text>
+</g>
+<!-- eixo -->
+<path d="M184,360H200V838H214L192,872L170,838H184Z" fill="url(#eixo)"/>
+<g stroke="#234" stroke-width="3"><path d="M176,360H210M176,428H210M176,572H210M176,690H210"/></g>
+<g font-size="19" fill="#234" text-anchor="end"><text x="168" y="367">Boia</text><text x="168" y="435">Snorkel</text><text x="168" y="579">Cilindro</text><text x="168" y="697">Submarino</text></g>
+<text transform="translate(36,600) rotate(-90)" text-anchor="middle" font-size="24" font-weight="bold" fill="#234">Profundidade do conhecimento</text>
+</svg>
