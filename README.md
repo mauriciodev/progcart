@@ -10,6 +10,7 @@ Professor: Maurício C. M. de Paulo - D.Sc.
 - [Aula 1 - Ambiente de desenvolvimento](aulas/introducao.pdf) (ok)
 - [Aula 2 - Git - Controle de versões de arquivos](aulas/GIT.pdf) (ok)
 - [Aula X - Agentes no desenvolvimento de software](aulas/agentes_desenvolvimento.pdf) (Em trabalho)
+- [Aula X - Metodologias ágeis com agentes](aulas/metodologias_ageis.pdf) (Em trabalho)
 - [Aula 3 - Estruturas de dados em python](aulas/estruturas_dados_python.pdf) (ok)
 - [Aula 4,5,6 - Python orientado a objetos](aulas/Python_oop.pdf) (ok)
 
@@ -47,7 +48,6 @@ Professor: Maurício C. M. de Paulo - D.Sc.
 - [Processamento paralelo em Python](aulas/concurrent_future.pdf) (ok)
 - [Aula 9 Geoprocessamento](aulas/geoprocessamento.pdf) (Iniciado)
 - [Comandos de terminal](aulas/comandos_de_terminal.pdf) (Iniciado)
-- [Conceitos de projetos ágeis](aulas/metodologias_ageis.pdf) (Iniciado)
 
 #### Inteligência artificial
 - [Aprendizado de máquina com scikit-learn](aulas/aprendizado_de_maquina.pdf)

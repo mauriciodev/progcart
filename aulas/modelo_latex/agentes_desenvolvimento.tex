@@ -13,6 +13,25 @@
 
 \input{capa}
 
+% As figuras são editáveis nos .svg de mesmo nome (rsvg-convert -f pdf)
+\begin{frame}{Motivação: até onde você entra na água?}
+    \centering
+    \includegraphics[width=0.93\textwidth]
+    {agentes_desenvolvimento_figs/praia_niveis_conhecimento.pdf}
+
+    \espaco
+    Em que profundidade você está hoje?
+\end{frame}
+
+\begin{frame}{Motivação: e com a LLM?}
+    \centering
+    \includegraphics[width=0.93\textwidth]
+    {agentes_desenvolvimento_figs/praia_niveis_conhecimento_llm.pdf}
+
+    \espaco
+    O equipamento leva mais fundo \textbf{quem sabe usá-lo}.
+\end{frame}
+
 \sumario
 
 % =========================================================
@@ -440,14 +459,13 @@
         \item Cada comando de terminal pede \textbf{aprovação}
         \item As edições aparecem como \textit{diff}: \textbf{Keep} ou \textbf{Undo}
         \item Use \texttt{\#arquivo} para colocar um arquivo no contexto
-        \item Escolha o modelo no seletor do chat
     \end{itemize}
 
     \espaco
-    \begin{alertblock}{Atenção ao modo \textit{Auto}}
-        No \textit{Auto}, o Copilot escolhe o modelo e pode usar um menor,
-        que segue pior as instruções. Para tarefas no modo agente,
-        escolha o modelo você mesmo.
+    \begin{alertblock}{Atenção ao modelo automático}
+        Nos planos Free e Student, o Copilot escolhe o modelo (\textit{Auto},
+        dez. 2026) e pode usar um menor, que segue pior as instruções.
+        Compense: tarefas pequenas, pedidos precisos e testes.
     \end{alertblock}
 \end{frame}
 
@@ -683,39 +701,10 @@ description: Use ao reprojetar dados
 \end{frame}
 
 % =========================================================
-\section{Fluxo de trabalho}
+\section{Pedidos ao agente}
 % =========================================================
 
-\begin{frame}{Fluxo: ciclo de trabalho com git}
-	\centering
-	\begin{tikzpicture}[
-		node distance=0.5cm,
-		etapa/.style={draw, rounded corners, fill=PastelGreen!60,
-			minimum width=2cm, minimum height=0.8cm, align=center,
-			font=\footnotesize},
-		seta/.style={-{Stealth[length=2.5mm]}, thick}]
-		\node[etapa] (b) {Criar\\branch};
-		\node[etapa, right=of b] (t) {Pedir\\tarefa};
-		\node[etapa, right=of t] (d) {Revisar\\diff};
-		\node[etapa, right=of d] (x) {Rodar\\testes};
-		\node[etapa, right=of x] (c) {Commit\\e PR};
-		\draw[seta] (b) -- (t);
-		\draw[seta] (t) -- (d);
-		\draw[seta] (d) -- (x);
-		\draw[seta] (x) -- (c);
-		\draw[seta] (x.south) -- ++(0,-0.5) -| node[pos=0.25, below, font=\footnotesize] {falhou ou não gostou} (t.south);
-	\end{tikzpicture}
-
-	\espaco\espaco
-	\raggedright
-	\begin{itemize}
-		\item O \textbf{git é a sua rede de segurança}: tudo pode ser desfeito
-		\item Faça commits pequenos e frequentes
-		\item Nunca trabalhe direto na \texttt{main}
-	\end{itemize}
-\end{frame}
-
-\begin{frame}{Fluxo: pedidos eficazes}
+\begin{frame}{Pedidos: como pedir bem}
     \begin{columns}[T]
         \column{0.48\textwidth}
         \textbf{Vago}
@@ -744,7 +733,7 @@ description: Use ao reprojetar dados
     \end{itemize}
 \end{frame}
 
-\begin{frame}{Fluxo: quando o pedido é vago, o agente inventa}
+\begin{frame}{Pedidos: quando o pedido é vago, o agente inventa}
 	\footnotesize
 	\textbf{Pedido:} \textit{``Vamos criar um pequeno jogo de rpg em python com
 		a biblioteca arcade. Utilize uv para gerenciar o ambiente. Crie a
@@ -778,102 +767,6 @@ description: Use ao reprojetar dados
 	\end{columns}
 \end{frame}
 
-\begin{frame}{Fluxo: explorar, planejar, implementar}
-	Para tarefas maiores, não peça o código de imediato.
-
-	\espaco
-	\begin{enumerate}
-		\item \textbf{Explorar}: ``Leia o módulo de importação e explique como
-		os dados são validados. Não altere nada.''
-		\item \textbf{Planejar}: ``Proponha um plano para suportar GeoPackage.''
-		(modo \textbf{Plan})
-		\item \textbf{Revisar o plano}: corrija o rumo antes de gastar tempo
-		\item \textbf{Implementar}: ``Execute o plano. Rode os testes ao final.''
-	\end{enumerate}
-
-	\espaco
-	\begin{block}{Por quê?}
-		Corrigir um plano é barato. Corrigir 300 linhas de código na direção
-		errada é caro.
-	\end{block}
-\end{frame}
-
-\begin{frame}{Fluxo: documentação que acompanha o projeto}
-	O chat se perde; \textbf{arquivos no repositório} ficam.
-
-	\espaco
-	\begin{itemize}
-		\item \texttt{README.md}: objetivo, como instalar e rodar
-		\item \texttt{AGENTS.md}: comandos, convenções e a regra
-		``leia o PLANO no início de cada tarefa e atualize-o ao terminar''
-		\item \texttt{docs/PLANO.md}: lista de etapas, marcadas ao concluir
-		\item \texttt{docs/DECISOES.md}: o que foi decidido e por quê
-	\end{itemize}
-
-	\espaco
-	\begin{block}{No dia a dia}
-		Uma conversa nova começa com ``Leia \texttt{docs/PLANO.md} e siga para
-		a próxima etapa.'' Revise e faça commit desses arquivos junto com o código.
-	\end{block}
-\end{frame}
-
-\begin{frame}[fragile]{Fluxo: pedido modelo para iniciar a documentação}
-	\begin{minted}{text}
-		Vamos iniciar a documentação deste projeto: [descreva em 2 ou 3 frases].
-		Não escreva código.
-
-		1. Faça no máximo 5 perguntas, só sobre o que muda o plano: objetivo,
-		quem vai usar, o que é "pronto" na primeira versão. Sugira uma
-		resposta para cada uma.
-		2. Tecnologias e detalhes técnicos: proponha você, com justificativa curta.
-		3. Crie apenas: README.md, AGENTS.md (curto: comandos, convenções,
-		regras), docs/PLANO.md (etapas a marcar) e docs/DECISOES.md
-		(decisão, motivo, decidido ou proposto).
-		4. O que eu não definir, marque como A DEFINIR. Não invente.
-		5. No AGENTS.md, inclua a regra: ler o PLANO no início de cada tarefa
-		e atualizá-lo ao terminar.
-		6. Rode os comandos que documentar para confirmar que funcionam.
-	\end{minted}
-
-	\vspace{0.15cm}
-	\footnotesize
-	Revise a documentação e faça o commit \textbf{antes} de pedir a primeira etapa.
-\end{frame}
-
-\begin{frame}{Fluxo: testes como verificação}
-	O agente precisa de uma forma \textbf{objetiva} de saber se acertou.
-
-	\espaco
-	\begin{itemize}
-		\item Testes automatizados (\texttt{pytest})
-		\item Um script que roda e produz uma saída esperada
-		\item Linters e verificação de tipos
-	\end{itemize}
-
-	\espaco
-	\begin{exemplo}
-		``Escreva primeiro um teste que falha para a conversão de graus
-		decimais para GMS. Depois implemente até o teste passar.''
-	\end{exemplo}
-
-	\espaco
-	\begin{alertblock}{Atenção}
-		Confira se o agente não ``resolveu'' alterando o teste para passar.
-	\end{alertblock}
-\end{frame}
-
-\begin{frame}{Fluxo: revisão de código}
-	\begin{itemize}
-		\item \textbf{Você} é o responsável pelo código que entra no repositório
-		\item Leia o \textit{diff} inteiro antes do commit
-		\item Peça ao agente para explicar trechos que você não entendeu
-		\item Use um segundo agente (ou uma conversa nova) para revisar:
-		``Revise as mudanças desta branch procurando bugs.''
-		\item No GitHub: o Copilot pode ser adicionado como revisor de um PR
-		(planos que incluem revisão)
-	\end{itemize}
-\end{frame}
-
 % =========================================================
 \section{Boas práticas e riscos}
 % =========================================================
@@ -892,7 +785,6 @@ description: Use ao reprojetar dados
         \item \textbf{Uma tarefa por conversa}: comece um chat novo ao mudar de assunto
         \item Indique os arquivos relevantes em vez de deixar o agente procurar
         \item Evite colar logs enormes: recorte a parte que importa
-        \item Registre decisões importantes em arquivos, não só no chat
     \end{itemize}
 \end{frame}
 
@@ -907,10 +799,9 @@ description: Use ao reprojetar dados
     \espaco
     \textbf{Economize}
     \begin{itemize}
-        \item Modelos menores para perguntas simples no chat;
-              modelos mais capazes para o modo agente
+        \item Se o plano deixar escolher: modelos menores para perguntas
+              simples; mais capazes para o modo agente
         \item Mantenha o contexto enxuto (slide anterior)
-        \item Planeje antes: menos idas e voltas
     \end{itemize}
 \end{frame}
 
@@ -934,42 +825,28 @@ description: Use ao reprojetar dados
     \end{alertblock}
 \end{frame}
 
-\begin{frame}{Boas práticas: agentes e aprendizado}
-    \begin{alertblock}{O risco}
-        Entregar código que funciona sem entender por quê.
-        Na prova, no estágio e no trabalho, quem responde é você.
-    \end{alertblock}
-
-    \espaco
-    \textbf{Use o agente para aprender:}
-    \begin{itemize}
-        \item Peça explicações, não só respostas
-        \item Tente resolver primeiro; use o agente para revisar
-        \item Leia todo código gerado e saiba explicá-lo
-        \item Desconfie quando ``funcionou de primeira'' sem você entender
-    \end{itemize}
-
-    \espaco
-    O agente acelera quem sabe o que quer. Ele não substitui saber.
-\end{frame}
-
 \begin{frame}{Boas práticas: resumo}
     \begin{itemize}
         \item LLMs preveem tokens e só sabem o que está no \textbf{contexto}
         \item Agentes são LLMs em um \textbf{loop} com ferramentas
         \item \texttt{AGENTS.md} dá contexto fixo; \textbf{skills} trazem
               conhecimento sob demanda; \textbf{MCP} conecta sistemas externos
-        \item Git e testes são a rede de segurança
-        \item Planeje, peça com precisão, \textbf{revise sempre}
-        \item Você continua responsável pelo código
+        \item Peça com precisão: \textbf{onde}, \textbf{o quê} e \textbf{como verificar}
+        \item Dê ao agente só o acesso de que a tarefa precisa
     \end{itemize}
+
+    \espaco
+    \begin{block}{Próxima aula: metodologias ágeis}
+        Como organizar o trabalho com o agente: requisitos, documentação,
+        git, testes e revisão.
+    \end{block}
 \end{frame}
 
 % =========================================================
 \section{Exercício}
 % =========================================================
 
-\begin{frame}{Exercício: agente na prática}
+\begin{frame}{Exercício: sua própria skill}
     \textbf{Preparação}
     \begin{enumerate}
         \item Faça um \textit{fork} do repositório de exemplo da disciplina
@@ -981,16 +858,6 @@ description: Use ao reprojetar dados
     \textbf{Tarefa}
     \begin{enumerate}
         \setcounter{enumi}{3}
-        \item Crie a branch \texttt{feature/geojson}
-        \item Peça ao agente um \textbf{plano} para: ler um CSV de pontos
-              (nome, lat, lon) e exportar GeoJSON em SIRGAS 2000
-        \item Revise o plano, peça a implementação com testes
-        \item Revise o \textit{diff}, rode os testes, faça commit e abra um PR
-    \end{enumerate}
-\end{frame}
-
-\begin{frame}{Exercício: desafio extra com sua própria skill}
-    \begin{enumerate}
         \item Crie \texttt{.github/skills/validar-geometrias/SKILL.md}
         \item Descreva os passos para checar geometrias inválidas com
               geopandas (\texttt{is\_valid}, \texttt{make\_valid}) e
@@ -1001,7 +868,7 @@ description: Use ao reprojetar dados
     \end{enumerate}
 
     \espaco
-    \textbf{Entrega}: link do PR com o código, os testes e a skill.
+    \textbf{Entrega}: link do \textit{fork} com a skill e o relatório.
 \end{frame}
 
 \end{document}

@@ -4,13 +4,19 @@
 %pdflatex -shell-escape -synctex=1 -interaction=nonstopmode  -output-directory=build  %.tex
 
 \usepackage{aula}
+\usepackage{xurl}
 
-\title{Introdução a Algoritmos}
+\title{Metodologias Ágeis}
 \date{\today}
 
 \begin{document}
     
 \input{capa}
+\sumario
+
+% =========================================================
+\section{Conceito}
+% =========================================================
 
 \begin{frame}{Metodologias Ágeis — Conceito}
     
@@ -41,6 +47,34 @@
     \end{itemize}
     
 \end{frame}
+
+\begin{frame}{Manifesto Ágil (2001)}
+
+    Os dois lados importam, mas o da esquerda pesa mais:
+
+    \espaco
+    \begin{center}
+        \begin{tabular}{r c l}
+            \toprule
+            \textbf{Indivíduos e interações} & $>$ & processos e ferramentas \\
+            \textbf{Software funcionando} & $>$ & documentação abrangente \\
+            \textbf{Colaboração com o cliente} & $>$ & negociação de contratos \\
+            \textbf{Responder a mudanças} & $>$ & seguir um plano \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+
+    \espaco
+    \begin{alertblock}{Atenção}
+        Ágil não significa ``sem documentação''. Significa documentar
+        \textbf{o suficiente}.
+    \end{alertblock}
+
+\end{frame}
+
+% =========================================================
+\section{User Stories}
+% =========================================================
 
 \begin{frame}{User Stories — O que são?}
     
@@ -94,6 +128,431 @@
     Se está muito grande → dividir em várias histórias.
     
 \end{frame}
+
+\begin{frame}{User Stories — Cartão, conversa e confirmação}
+
+    A história é um \textbf{convite para conversar}, não uma especificação
+    (Jeffries, 2001).
+
+    \espaco
+    \begin{center}
+        \begin{tikzpicture}[node distance=0.8cm]
+            \node[caixa=CorAmarelo] (c1) {\textbf{Cartão}\\uma frase curta};
+            \node[caixa=CorAzul, right=of c1] (c2) {\textbf{Conversa}\\surgem os detalhes};
+            \node[caixa=CorVerde, right=of c2] (c3) {\textbf{Confirmação}\\teste de aceitação};
+            \draw[seta] (c1) -- (c2);
+            \draw[seta] (c2) -- (c3);
+        \end{tikzpicture}
+    \end{center}
+
+    \espaco
+    \begin{exemplo}
+        \textbf{Cartão}: carregar um shapefile para ver os dados no mapa.\\
+        \textbf{Conversa}: e se o arquivo não tiver o \texttt{.prj}?\\
+        \textbf{Confirmação}: sem \texttt{.prj}, o programa pede o SRC ao usuário.
+    \end{exemplo}
+
+\end{frame}
+
+% =========================================================
+\section{Requisitos em conversa com a LLM}
+% =========================================================
+
+\begin{frame}{Com LLM — Requisitos negociados na conversa}
+
+    Os requisitos não nascem prontos: são refinados a cada ciclo.
+
+    \espaco
+    \begin{center}
+        \resizebox{\textwidth}{!}{%
+        \begin{tikzpicture}[node distance=0.8cm]
+            \node[caixa=CorAmarelo] (a) {\textbf{Ideia}\\2 ou 3 frases};
+            \node[caixa=CorAzul, right=of a] (b) {\textbf{Conversa}\\a LLM pergunta,\\você decide};
+            \node[caixa=CorRoxo, right=of b] (c) {\textbf{Registro}\\plano e decisões};
+            \node[caixa=CorVerde, right=of c] (d) {\textbf{Implementação}\\uma etapa,\\testes e revisão};
+            \draw[seta] (a) -- (b);
+            \draw[seta] (b) -- (c);
+            \draw[seta] (c) -- (d);
+            \draw[seta=CorLaranja] (d.south) -- ++(0,-0.6) -| node[rotulo, pos=0.25, below]{próxima etapa: o que aprendemos muda os requisitos} (b.south);
+        \end{tikzpicture}}
+    \end{center}
+
+    \espaco
+    \begin{alertblock}{Quem decide é você}
+        A LLM pergunta, sugere e aponta lacunas, mas não é o usuário do
+        sistema: ela não sabe do que ele precisa.
+    \end{alertblock}
+
+\end{frame}
+
+\begin{frame}{Com LLM — O que pedir em cada momento}
+
+    \begin{itemize}
+        \item \textbf{Conversa}: ``Leia o módulo de importação e explique como
+        os dados são validados. Não altere nada.''
+        \item \textbf{Registro}: ``Proponha um plano para suportar GeoPackage.
+        Não implemente até eu aprovar.''
+        \item \textbf{Implementação}: ``Execute a primeira etapa do plano. Rode
+        os testes ao final.''
+    \end{itemize}
+
+    \espaco
+    \begin{block}{Por que planejar antes?}
+        Corrigir um plano é barato. Corrigir 300 linhas de código na direção
+        errada é caro, e cada ida e volta gasta a sua cota.
+    \end{block}
+
+\end{frame}
+
+% =========================================================
+\section{Documentação do projeto}
+% =========================================================
+
+\begin{frame}{Documentação — Três níveis}
+
+    Os arquivos \textbf{registram} o que foi decidido na conversa.
+
+    \espaco
+    Projeto fictício: um \textit{plugin} do QGIS que encontra erros de
+    geometria em camadas vetoriais.
+
+    \espaco
+    \begin{center}
+        \begin{tikzpicture}[nivel/.style={rounded corners=5pt, thick, anchor=south west}]
+            \node[nivel, draw=CorVermelho!75!black, fill=CorVermelho!12, minimum width=11cm, minimum height=3.9cm] at (0,0) {};
+            \node[nivel, draw=CorAzul!75!black, fill=CorAzul!15, minimum width=10.4cm, minimum height=2.55cm] at (0.3,0.2) {};
+            \node[nivel, draw=CorVerde!75!black, fill=CorVerde!20, minimum width=9.8cm, minimum height=1.15cm] at (0.6,0.4) {};
+            \node[font=\small, align=center] at (5.5,3.3) {\textbf{Pesada}: + metas, requisitos, arquitetura};
+            \node[font=\small, align=center] at (5.5,2.15) {\textbf{Ágil}: + roadmap, decisões, changelog};
+            \node[font=\small, align=center] at (5.5,0.97) {\textbf{Minimalista}: \texttt{README.md} e \texttt{AGENTS.md}};
+        \end{tikzpicture}
+    \end{center}
+
+    \espaco
+    Cada nível \textbf{inclui} o anterior. Dá para começar pequeno e crescer.
+
+\end{frame}
+
+\begin{frame}[fragile]{Documentação — 1. Minimalista}
+    \begin{columns}[T]
+        \begin{column}{0.36\textwidth}
+            \begin{minted}{text}
+valida_geometria/
+  README.md
+  AGENTS.md
+            \end{minted}
+            \small
+            \texttt{README.md}: o que é, como instalar e usar
+
+            \espaco
+            \texttt{AGENTS.md}: comandos, convenções e decisões
+        \end{column}
+        \begin{column}{0.6\textwidth}
+            Trecho do \texttt{AGENTS.md}:
+            \begin{minted}{markdown}
+## Comandos
+- Testes: pytest
+
+## Decisões
+- Usar os algoritmos nativos do QGIS:
+  evita instalar dependências.
+- O plugin aponta o erro, mas não
+  corrige a geometria.
+            \end{minted}
+        \end{column}
+    \end{columns}
+
+    \espaco
+    \textbf{Quando usar}: script, protótipo, trabalho de uma pessoa.
+
+    \textbf{Limite}: não diz o que vem depois. Se o \texttt{AGENTS.md} crescer, mova as decisões para \texttt{docs/DECISOES.md}.
+\end{frame}
+
+\begin{frame}[fragile]{Documentação — 2. Ágil}
+    \begin{columns}[T]
+        \begin{column}{0.36\textwidth}
+            \begin{minted}{text}
+valida_geometria/
+  README.md
+  AGENTS.md
+  CHANGELOG.md
+  docs/
+    PLANO.md
+    DECISOES.md
+            \end{minted}
+            \small
+            As user stories ficam nas \textit{issues} ou no quadro Kanban (mais adiante).
+        \end{column}
+        \begin{column}{0.6\textwidth}
+            Trecho do \texttt{docs/PLANO.md} (roadmap):
+            \begin{minted}{markdown}
+## Etapa 1: encontrar erros (atual)
+- [x] Ler a camada ativa
+- [ ] Listar polígonos inválidos
+- [ ] Dar zoom no erro selecionado
+
+## Etapa 2: relatório
+Exportar os erros. Detalhar depois.
+            \end{minted}
+        \end{column}
+    \end{columns}
+
+    \espaco
+    \textbf{Quando usar}: projeto de semanas ou meses, com entregas parciais.
+
+    \textbf{Limite}: só funciona se o plano for atualizado a cada etapa.
+\end{frame}
+
+\begin{frame}[fragile]{Documentação — 3. Pesada}
+    \begin{columns}[T]
+        \begin{column}{0.36\textwidth}
+            \begin{minted}{text}
+valida_geometria/
+  README.md
+  AGENTS.md
+  CHANGELOG.md
+  docs/
+    METAS.md
+    REQUISITOS.md
+    ARQUITETURA.md
+    PLANO.md
+    DECISOES.md
+            \end{minted}
+        \end{column}
+        \begin{column}{0.6\textwidth}
+            Trecho do \texttt{docs/REQUISITOS.md}:
+            \begin{minted}{markdown}
+## RF-01: detectar autointerseção
+O plugin deve listar todo polígono
+com autointerseção na camada ativa.
+- Meta: M-01 (reduzir retrabalho)
+- Aceite: na camada de teste, com 3
+  erros conhecidos, lista os 3.
+            \end{minted}
+        \end{column}
+    \end{columns}
+
+    \espaco
+    \textbf{Quando usar}: contrato, várias equipes, sistema crítico ou auditado.
+
+    \textbf{Limite}: custa manter. Requisito desatualizado engana a equipe e a LLM.
+\end{frame}
+
+\begin{frame}{Documentação — A pergunta de cada documento}
+
+    \begin{center}
+        \footnotesize
+        \begin{tabular}{l l l l}
+            \toprule
+            \textbf{Nível} & \textbf{Documento} & \textbf{Pergunta} & \textbf{Origem} \\
+            \midrule
+            Minimalista & \texttt{README.md} & O que é? Como usar? & Preston-Werner (2010) \\
+            & \texttt{AGENTS.md} & Como trabalhar aqui? & Agentes de código \\
+            \midrule
+            Ágil & \texttt{PLANO.md} & Em que ordem? & Planejamento ágil \\
+            & \texttt{DECISOES.md} & Por que assim? & Nygard (2011) \\
+            & \texttt{CHANGELOG.md} & O que mudou? & Código aberto \\
+            \midrule
+            Pesada & \texttt{METAS.md} & Para que serve? & Eng. de requisitos \\
+            & \texttt{REQUISITOS.md} & O que deve fazer? & ISO/IEC/IEEE 29148 \\
+            & \texttt{ARQUITETURA.md} & Como se organiza? & ISO/IEC/IEEE 42010 \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+
+    \espaco
+    \begin{itemize}
+        \item Os três níveis são uma \textbf{simplificação didática}, não uma norma
+        \item Os nomes variam: \texttt{ROADMAP.md}, \texttt{ARCHITECTURE.md}, ADR\ldots
+        \item Na dúvida, comece pelo menor e suba quando sentir falta
+    \end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]{Documentação — Pedido modelo}
+	\begin{minted}{text}
+		Vamos iniciar a documentação deste projeto: [descreva em 2 ou 3 frases].
+		Não escreva código.
+
+		1. Faça no máximo 5 perguntas, só sobre o que muda o plano: objetivo,
+		quem vai usar, o que é "pronto" na primeira versão. Sugira uma
+		resposta para cada uma.
+		2. Tecnologias e detalhes técnicos: proponha você, com justificativa curta.
+		3. Crie apenas: README.md, AGENTS.md (curto: comandos, convenções,
+		regras), docs/PLANO.md (etapas a marcar) e docs/DECISOES.md
+		(decisão, motivo, decidido ou proposto).
+		4. O que eu não definir, marque como A DEFINIR. Não invente.
+		5. No AGENTS.md, inclua a regra: ler o PLANO no início de cada tarefa
+		e atualizá-lo ao terminar.
+		6. Rode os comandos que documentar para confirmar que funcionam.
+	\end{minted}
+
+	\vspace{0.15cm}
+	\footnotesize
+	Revise e faça o commit \textbf{antes} da primeira etapa. Nas conversas
+	seguintes: ``Leia \texttt{docs/PLANO.md} e siga para a próxima etapa.''
+\end{frame}
+
+% =========================================================
+\section{Git no processo}
+% =========================================================
+
+\begin{frame}{Git — Memória e comunicação}
+
+    O histórico de commits é o registro formal das mudanças, e a LLM
+    \textbf{também sabe ler}.
+
+    \espaco
+    \begin{center}
+        \begin{tikzpicture}[node distance=1.7cm]
+            \node[caixa=CorLaranja, minimum width=2.7cm] (dev) {\textbf{Pessoas}};
+            \node[caixa=CorVerde, right=of dev, minimum width=3cm] (git) {\textbf{Histórico do git}\\o quê, quem,\\quando e por quê};
+            \node[caixa=CorAzul, right=of git, minimum width=2.7cm] (ag) {\textbf{Agentes}};
+            \draw[seta=CorLaranja] ([yshift=6pt]dev.east) -- node[rotulo, above]{commit} ([yshift=6pt]git.west);
+            \draw[seta=CorVerde] ([yshift=-6pt]git.west) -- node[rotulo, below]{log, diff} ([yshift=-6pt]dev.east);
+            \draw[seta=CorAzul] ([yshift=6pt]ag.west) -- node[rotulo, above]{commit} ([yshift=6pt]git.east);
+            \draw[seta=CorVerde] ([yshift=-6pt]git.east) -- node[rotulo, below]{log, diff} ([yshift=-6pt]ag.west);
+        \end{tikzpicture}
+    \end{center}
+
+    \espaco
+    \begin{itemize}
+        \item \textbf{Memória}: uma conversa nova recupera o que já foi feito
+        \item \textbf{Comunicação}: pessoas e agentes veem o trabalho uns dos outros
+        \item \textbf{Verificação}: o \textit{diff} mostra o que mudou de fato, não o que
+        o agente \textit{disse} que mudou
+    \end{itemize}
+
+\end{frame}
+
+\begin{frame}{Git — Ciclo de trabalho}
+	\centering
+	\begin{tikzpicture}[
+		node distance=0.5cm,
+		etapa/.style={draw, rounded corners, fill=PastelGreen!60,
+			minimum width=2cm, minimum height=0.8cm, align=center,
+			font=\footnotesize},
+		seta/.style={-{Stealth[length=2.5mm]}, thick}]
+		\node[etapa] (b) {Criar\\branch};
+		\node[etapa, right=of b] (t) {Pedir\\tarefa};
+		\node[etapa, right=of t] (d) {Revisar\\diff};
+		\node[etapa, right=of d] (x) {Rodar\\testes};
+		\node[etapa, right=of x] (c) {Commit\\e PR};
+		\draw[seta] (b) -- (t);
+		\draw[seta] (t) -- (d);
+		\draw[seta] (d) -- (x);
+		\draw[seta] (x) -- (c);
+		\draw[seta] (x.south) -- ++(0,-0.5) -| node[pos=0.25, below, font=\footnotesize] {falhou ou não gostou} (t.south);
+	\end{tikzpicture}
+
+	\espaco\espaco
+	\raggedright
+	\begin{itemize}
+		\item O \textbf{git é a sua rede de segurança}: tudo pode ser desfeito
+		\item Faça commits pequenos e frequentes
+		\item Nunca trabalhe direto na \texttt{main}
+	\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Git — O commit como mensagem}
+    \begin{columns}[T]
+        \begin{column}{0.33\textwidth}
+            Não ajuda ninguém:
+            \begin{minted}{text}
+ajustes
+            \end{minted}
+            \espaco
+            Para relembrar:
+            \begin{minted}{bash}
+git log --oneline
+git show <commit>
+git blame <arquivo>
+            \end{minted}
+        \end{column}
+        \begin{column}{0.63\textwidth}
+            Explica para pessoas e agentes:
+            \begin{minted}{text}
+Lista polígonos com autointerseção
+
+Usa o algoritmo nativo do QGIS para não
+exigir a instalação de dependências.
+Camadas sem SRC ainda não são tratadas.
+            \end{minted}
+        \end{column}
+    \end{columns}
+
+    \espaco
+    \begin{block}{Cada registro no seu lugar}
+        \textbf{Commit}: o que mudou e por quê (passado).
+        \textbf{Plano}: o que falta (futuro).\\
+        \textbf{Decisões}: o que continua valendo (presente).
+    \end{block}
+
+    \small
+    Consulte quando precisar lembrar: ``Veja no histórico quando e por que
+    mudamos a validação de polígonos.''
+\end{frame}
+
+% =========================================================
+\section{Verificação}
+% =========================================================
+
+\begin{frame}{Verificação — Testes}
+	O agente precisa de uma forma \textbf{objetiva} de saber se acertou.
+
+	\espaco
+	\begin{itemize}
+		\item Testes automatizados (\texttt{pytest})
+		\item Um script que roda e produz uma saída esperada
+		\item Linters e verificação de tipos
+	\end{itemize}
+
+	\espaco
+	\begin{exemplo}
+		``Escreva primeiro um teste que falha para a conversão de graus
+		decimais para GMS. Depois implemente até o teste passar.''
+	\end{exemplo}
+
+	\espaco
+	\begin{alertblock}{Atenção}
+		Confira se o agente não ``resolveu'' alterando o teste para passar.
+	\end{alertblock}
+\end{frame}
+
+\begin{frame}{Verificação — Revisão de código}
+	\begin{itemize}
+		\item \textbf{Você} é o responsável pelo código que entra no repositório
+		\item Leia o \textit{diff} inteiro antes do commit
+		\item Peça ao agente para explicar trechos que você não entendeu
+		\item Use um segundo agente (ou uma conversa nova) para revisar:
+		``Revise as mudanças desta branch procurando bugs.''
+		\item No GitHub: o Copilot pode ser adicionado como revisor de um PR
+		(planos que incluem revisão)
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Verificação — Você entendeu o código?}
+    \begin{alertblock}{O risco}
+        Entregar código que funciona sem entender por quê.
+        Na prova, no estágio e no trabalho, quem responde é você.
+    \end{alertblock}
+
+    \espaco
+    \textbf{Use o agente para aprender:}
+    \begin{itemize}
+        \item Peça explicações, não só respostas
+        \item Tente resolver primeiro; use o agente para revisar
+        \item Leia todo código gerado e saiba explicá-lo
+        \item Desconfie quando ``funcionou de primeira'' sem você entender
+    \end{itemize}
+
+    \espaco
+    O agente acelera quem sabe o que quer. Ele não substitui saber.
+\end{frame}
+
+% =========================================================
+\section{Kanban}
+% =========================================================
 
 % estilos do quadro Kanban
 \tikzset{
@@ -164,6 +623,86 @@
         \item Entregas contínuas
     \end{itemize}
     
+\end{frame}
+
+% =========================================================
+\section{Ágil clássico e ágil com LLM}
+% =========================================================
+
+\begin{frame}{O que muda em relação ao ágil clássico?}
+
+    \begin{center}
+        \small
+        \begin{tabular}{l p{3.7cm} p{3.9cm}}
+            \toprule
+            & \textbf{Equipe ágil} & \textbf{Com LLM} \\
+            \midrule
+            \textbf{Conversa} & Entre equipe e usuário & Também com a LLM \\
+            \textbf{Memória} & Na cabeça da equipe & Nos arquivos e no git \\
+            \textbf{Detalhe} & Perto de implementar & Perto de implementar \\
+            \textbf{Confirmação} & Teste de aceitação & Teste de aceitação \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+
+    \espaco
+    \begin{block}{Ideia principal}
+        Uma conversa nova não lembra da anterior. O documento
+        deixa de ser contrato e vira \textbf{memória de trabalho}.
+    \end{block}
+
+\end{frame}
+
+\begin{frame}{Resumo}
+    \begin{itemize}
+        \item Os requisitos surgem na \textbf{conversa} e mudam a cada ciclo
+        \item O que foi decidido vai para \textbf{arquivos}, não fica só no chat
+        \item Comece com poucos documentos e cresça quando precisar
+        \item Git e testes são a \textbf{rede de segurança}
+        \item Planeje antes, \textbf{revise sempre}
+        \item Você continua responsável pelo código
+    \end{itemize}
+\end{frame}
+
+% =========================================================
+\section{Exercício}
+% =========================================================
+
+\begin{frame}{Exercício: um ciclo completo}
+    \textbf{Preparação}
+    \begin{enumerate}
+        \item Use o \textit{fork} da aula de agentes, no VS Code
+        \item Ative o Copilot no modo \textbf{Agent}
+        \item Leia o \texttt{AGENTS.md} do projeto
+    \end{enumerate}
+
+    \espaco
+    \textbf{Tarefa}
+    \begin{enumerate}
+        \setcounter{enumi}{3}
+        \item Crie a branch \texttt{feature/geojson}
+        \item Peça ao agente um \textbf{plano} para: ler um CSV de pontos
+              (nome, lat, lon) e exportar GeoJSON em SIRGAS 2000
+        \item Revise o plano, peça a implementação com testes
+        \item Revise o \textit{diff}, rode os testes, faça commit e abra um PR
+    \end{enumerate}
+
+    \espaco
+    \textbf{Entrega}: link do PR com o plano, o código e os testes.
+\end{frame}
+
+\begin{frame}{Referências}
+    \small
+    \begin{itemize}
+        \item BECK, K. et al. \textbf{Manifesto for Agile Software Development}. 2001.
+        \url{https://agilemanifesto.org}
+        \item JEFFRIES, R. \textbf{Essential XP: Card, Conversation, Confirmation}. 2001.
+        \url{https://ronjeffries.com/xprog/articles/expcardconversationconfirmation}
+        \item PRESTON-WERNER, T. \textbf{Readme Driven Development}. 2010.
+        \url{http://tom.preston-werner.com/2010/08/23/readme-driven-development.html}
+        \item NYGARD, M. \textbf{Documenting Architecture Decisions}. 2011.
+        \url{https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions}
+    \end{itemize}
 \end{frame}
 
 \end{document}
